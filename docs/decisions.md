@@ -2,6 +2,8 @@
 
 Newest first. Each entry: date · decision · why · what would change it.
 
+- **2026-11-28 · Claude also merges `risk:high` PRs after review (Sam's call).** Why: Sam wants maximum autonomy and reviews from his phone only when it matters. Rules: same as the 2026-11-27 entry, except high-risk PRs merge once CI `check` is green and a reviewer subagent is satisfied, and are reported in the next standup. Still stops for Sam: permission or hook config, secrets/accounts/money, anything public or a production deploy, changes to the frozen Gate 1 throw setting before 2026-12-06, the run-log v1 format and golden files, and anything that contradicts the brief or the Never list. Also approved today: auto-send of tester results (#29), which replaces the 2026-11-27 "nothing leaves the phone except by Send/Copy" rule once built. Change if: an autonomous high-risk merge causes harm or Sam wants review back.
+
 - **2026-11-27 · Claude develops autonomously and merges `risk:low` PRs (Sam's call).** Why: Sam has 5-10 hours a week
   and wants the build to continue without his PC being on (a scheduled cloud routine works the board). Rules: `risk:low` =
   UI, copy, tests, docs, tooling; Claude merges once CI `check` is green and the review is clean. `risk:high` or unlabelled

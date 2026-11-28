@@ -20,10 +20,7 @@ Use the Superpowers skills. For every milestone or non-trivial feature:
    Run independent tasks in parallel where they touch different files.
 5. `superpowers:requesting-code-review` after each batch. Fix what it finds.
 6. `superpowers:verification-before-completion` → `npm run check` passes and the Playwright mobile screenshots are attached,
-   **then** open a PR with `superpowers:finishing-a-development-branch`. **Merge gate (decided 2026-11-27):** a `risk:low` PR
-   (UI, copy, tests, docs, tooling) is merged by Claude once CI `check` is green and the review is clean; a `risk:high` or
-   unlabelled PR (money, secrets, persisted or server data, anything public, game feel or scope changes, the throw maths in
-   `src/core/`) stops at the PR for Sam. Never merge a PR that touches `.claude/settings.json` or other permission config.
+   **then** open a PR with `superpowers:finishing-a-development-branch`. **Merge gate (updated 2026-11-28, Sam's call):** Claude merges **any** PR, `risk:low` or `risk:high`, once CI `check` is green and a reviewer subagent's findings are fixed. A `risk:high` merge is flagged plainly in the PR and the next standup. Claude still does **not** merge a PR that: touches permission or hook config (`.claude/settings.json` etc.); handles secrets, accounts or money; posts anything publicly or deploys to production; changes the throw maths, constants, setting defaults, stage layout or release pad before Gate 1 is read (2026-12-06); changes the run-log v1 format or `tests/golden/*.json`; or contradicts the brief or the Never list. Those stop at the PR for Sam.
 7. Run `/handover` at the end of every session.
 
 Between the gates, don't stop to ask permission for routine work. Stop and ask only if a decision is product-shaped (game feel,
