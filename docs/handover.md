@@ -27,6 +27,7 @@ Kept current by `/handover` at the end of every Claude Code session. Read this f
 - 2026-11-29: #23 Gate 1 readout: `node scripts/analyse-runs.mjs <file> --readout` gives one row per tester, the pass/fail line and a decisions.md draft. Add `Tester: <name>` lines in the paste file.
 - 2026-11-29: #22 `npm run preflight -- <tester link>` checks login wall, frozen settings, feedback form and build vs `gate1`. Run it before sending the link.
 - 2026-11-29: #19 Gate 1 playtest pack written (`docs/playtests/2026-11-28-gate1-throw-feel.md`). Sam still pastes the frozen Lab settings into the link.
+- 2026-11-29: #12 Lab layout: board above, release pad at the bottom (min 96px), sliders scroll above it. Left for later: 60 ms default lead off the 4 ms grid (a setting default), unsent-visit eviction.
 - 2026-11-27: #14 analysis polish: fullest copy of a visit wins (any paste order), label is now "per-turn avg", a code that
   fails during replay is reported as invalid instead of crashing the analysis.
 - 2026-11-27: M0 final fix wave: visits kept across reloads, private-tab notice, landscape fixes, first-screen intro,

@@ -125,28 +125,6 @@ export function Lab() {
           </div>
         </div>
       )}
-      <div class="lab-stage">
-        <ThrowStage
-          key={drill?.id ?? 'free'}
-          settings={drillActive ? drill.settings : settings}
-          seed={drill?.seed ?? freeSeed}
-          initialTarget={T20}
-          fixedTarget={drill !== null}
-          boardFlex={8}
-          padFlex={3}
-          hud={drillActive ? <span>Drill {records.length}/{DRILL_DARTS} at T20 · locked</span> : <span>Lab</span>}
-          onThrow={(e) => {
-            if (drillActive) {
-              onDrillThrow({
-                dart: { crosshair: e.result.crosshair, landing: e.result.landing, bed: e.result.bed },
-                ctx: e.ctx,
-                input: e.input,
-                rawMs: e.input.rawMs ?? 0,
-              })
-            }
-          }}
-        />
-      </div>
       <div class="page">
         <div class="row">
           <button class="btn primary" data-testid="start-drill" onClick={startDrill}>
@@ -185,6 +163,28 @@ export function Lab() {
         <Slider id="scatterCap" label="Scatter ring (hard limit)" min={0} max={20} step={1} value={settings.scatterCap} reset={DEFAULT_SETTINGS.scatterCap} display={(v) => `${(v / 10).toFixed(1)} treble widths`} onChange={set('scatterCap')} />
         <Slider id="leadMs" label="Release lead (this phone only)" min={-150} max={150} step={4} value={settings.leadMs} reset={DEFAULT_SETTINGS.leadMs} display={(v) => `${v} ms`} onChange={set('leadMs')} />
         <Slider id="zoomPct" label="Zoom" min={150} max={350} step={10} value={settings.zoomPct} reset={DEFAULT_SETTINGS.zoomPct} display={(v) => `${(v / 100).toFixed(1)}x`} onChange={set('zoomPct')} />
+      </div>
+      <div class="lab-stage">
+        <ThrowStage
+          key={drill?.id ?? 'free'}
+          settings={drillActive ? drill.settings : settings}
+          seed={drill?.seed ?? freeSeed}
+          initialTarget={T20}
+          fixedTarget={drill !== null}
+          boardFlex={8}
+          padFlex={3}
+          hud={drillActive ? <span>Drill {records.length}/{DRILL_DARTS} at T20 · locked</span> : <span>Lab</span>}
+          onThrow={(e) => {
+            if (drillActive) {
+              onDrillThrow({
+                dart: { crosshair: e.result.crosshair, landing: e.result.landing, bed: e.result.bed },
+                ctx: e.ctx,
+                input: e.input,
+                rawMs: e.input.rawMs ?? 0,
+              })
+            }
+          }}
+        />
       </div>
     </div>
   )
