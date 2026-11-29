@@ -1,0 +1,55 @@
+# Gate 1 playtest pack: does the throw feel good?
+
+Gate rule is in `docs/roadmap.md` (Gate 1, read 2026-12-06). Five testers who are **not Sam**, each on their own phone.
+
+## 1. The link
+Base: https://tungstrike-git-gate1-sam-dev-projects.vercel.app (the `gate1` branch; to change what testers see, fast-forward `gate1` to `main`).
+
+Full tester link: `https://tungstrike-git-gate1-sam-dev-projects.vercel.app/#v1&<<SAM: PASTE THE FROZEN LAB SETTINGS HERE>>`
+
+- **Sam still has to do this:** tune in `/lab` on your phone, freeze the settings, copy the share link, and replace the
+  placeholder above. Do not send the pack until the placeholder is gone.
+- Once testers have the link, the throw is frozen until Gate 1 is read (see `docs/decisions.md`).
+
+## 2. Message to paste into WhatsApp
+> Hi! Could you test a small darts game for me? It's free and runs in your phone's browser, nothing to install: <LINK>.
+> Please play on your own phone and play as many legs as you like, at least 10 if you can (about 3 minutes a leg, so
+> 30 to 40 minutes in total, any time this week). Each leg ends on a double, like real darts.
+> When you're done, tap "Copy my results" and paste the text back to me here, then answer 3 quick questions.
+
+Notes for Sam:
+- The current build has no Send button (the feedback form address is not set), so results come back by paste to you.
+  When auto-send ships (#29), change the last line of the message.
+- Testers are told to play as many as they like, not exactly 10 (decision 2026-11-16, wording A).
+- Mix: 3 who know darts, 2 casual, at least one mid-range Android.
+
+## 3. Questions (ask after they finish)
+These tie to the two pass criteria. The game already asks question 1 after every won leg (Mostly / Sometimes / Rarely).
+1. Overall, did darts land where you aimed? **Mostly / Sometimes / Rarely** (pass criterion 1).
+2. Did you want to play another leg when you stopped? **Yes / No / Not sure** (pass criterion 2; we also count from the
+   results whether they started a leg without being asked).
+3. What felt off? (free text: timing, the crosshair, the release button, anything)
+4. Which phone and browser were you on?
+5. Anything confusing before your first throw?
+
+## 4. Results table (one row per tester)
+| Tester | Phone | Legs played | Aimed: Mostly / Sometimes / Rarely | Wanted another leg | What felt off |
+|---|---|---|---|---|---|
+| 1 | | | | | |
+| 2 | | | | | |
+| 3 | | | | | |
+| 4 | | | | | |
+| 5 | | | | | |
+
+**Pass:** at least 4 of 5 say darts land where they aimed "most of the time", **and** at least 3 of 5 start another leg
+without being asked.
+
+**Fail once:** one more week of tuning, with notes on what felt wrong. **Fail twice:** stop. Switch to the snooker
+fallback, or drop the project. Don't build cards on a throw that doesn't feel good.
+
+## 5. What Sam reads afterwards
+- Each tester's pasted "Copy my results" text (one block per visit; earlier unsent visits are included in the same paste).
+- Save all pastes into one file, then run `node scripts/analyse-runs.mjs <file>` (Node 22.18+). It replays every run code
+  and prints one line per run: legs started and won, darts per won leg, busts, on-target %, timing share of misses,
+  T20 / in 20 / near 20 rates, per-turn average. A "log gap detected" note means that run may not replay every dart.
+- "Legs played" for the table comes from `legs started` in that output. A tester counts toward "10 or more legs" at 10+.
