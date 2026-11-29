@@ -24,6 +24,8 @@ Kept current by `/handover` at the end of every Claude Code session. Read this f
 
 ## Session log
 (newest first, one or two lines each)
+- 2026-11-29: #12 Lab layout: board above, release pad at the bottom (min 96px), sliders scroll above it. PR open for Sam (not
+  merged: Lab stage layout before Gate 1). Left for later: 60 ms default lead off the 4 ms grid (a setting default), unsent-visit eviction.
 - 2026-11-27: #14 analysis polish: fullest copy of a visit wins (any paste order), label is now "per-turn avg", a code that
   fails during replay is reported as invalid instead of crashing the analysis.
 - 2026-11-27: M0 final fix wave: visits kept across reloads, private-tab notice, landscape fixes, first-screen intro,

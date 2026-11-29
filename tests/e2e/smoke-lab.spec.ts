@@ -87,3 +87,13 @@ test('lab: share link, play-leg link, slider sizes', async ({ page }) => {
   expect(play.width).toBeGreaterThan(300)
   await expect(page.getByTestId('play-leg')).toHaveAttribute('href', /^\/#v1&rad=/)
 })
+
+test('lab: release pad sits at the bottom of the screen, at least 90px tall, on a small phone', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 640 })
+  await page.goto('/lab')
+  const box = (await page.getByTestId('release-pad').boundingBox())!
+  expect(box.height).toBeGreaterThanOrEqual(90)
+  expect(box.y + box.height).toBeGreaterThan(640 * 0.9)
+  const board = (await page.getByTestId('board').boundingBox())!
+  expect(board.y + board.height).toBeLessThan(box.y)
+})
