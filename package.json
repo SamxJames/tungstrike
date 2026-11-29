@@ -18,7 +18,8 @@
     "test": "vitest run",
     "check": "npm run guard && npm run lint && npm run typecheck && npm test",
     "e2e": "playwright test",
-    "gen:tables": "node scripts/gen-tables.mjs"
+    "gen:tables": "node scripts/gen-tables.mjs",
+    "preflight": "node scripts/preflight.mjs"
   },
   "dependencies": {
     "preact": "^11.2.0"
