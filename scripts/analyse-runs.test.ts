@@ -9,7 +9,7 @@ import { summariseRun } from '../src/core/analysis.ts'
 import { decodeRunCode, encodeRunCode } from '../src/core/replay.ts'
 import { resultsText } from '../src/ui/feedback.ts'
 import type { LegRecord, ResultsPayload } from '../src/ui/feedback.ts'
-import { analyse } from './analyse-runs.mjs'
+import { analyse, readout } from './analyse-runs.mjs'
 
 const code = encodeRunCode({
   v: 1,
@@ -256,5 +256,68 @@ describe('analyse-runs CLI', () => {
     writeFileSync(file, `Run code: ${code}\n`)
     const out = execFileSync(process.execPath, [script, file], { encoding: 'utf8' })
     expect(out).toContain('throws 60')
+  })
+})
+
+describe('readout (Gate 1)', () => {
+  const frozenKey = '#v1&rad=25;lead=60'
+  // A tester who won `won` legs of 20 darts each; the last `extra` darts are an unfinished leg.
+  const tester = (name: string, ratings: (LegRecord['rating'])[], extra: number, over: Partial<LegRecord> = {}) => {
+    const legs = ratings.map((rating, i) => leg({ rating, darts: 20, startThrow: i * 20, visit: name, ...over }))
+    const total = ratings.length * 20 + extra
+    const runCode = encodeRunCode({
+      v: 1,
+      seed: 3,
+      settings: DEFAULT_SETTINGS,
+      throws: Array.from({ length: total }, (_, i) => ({ target: { x: 0, y: 0 }, releaseTick: i % 100 })),
+    })
+    return `Tester: ${name}\n${resultsText(payload({ visit: name, device: `${name} phone`, legs, run: runCode }))}`
+  }
+  const n = (k: number, r: LegRecord['rating']) => Array.from({ length: k }, () => r)
+
+  it('prints one row per tester and a PASS verdict when 4 of 5 aimed ok and 3 of 5 started another leg', () => {
+    const text = [
+      tester('A', n(11, 'mostly'), 5), // started 12th leg, quit after 5 darts
+      tester('B', n(10, 'mostly'), 0), // exactly 10, no more
+      tester('C', [...n(6, 'mostly'), ...n(5, 'rarely')], 3),
+      tester('D', n(12, 'mostly'), 0),
+      tester('E', n(8, 'rarely'), 2, { settingsKey: '#v1&rad=30;lead=90' }),
+    ].join('\n\n')
+    const r = readout(text, { frozen: frozenKey })
+    expect(r.rows.map((x) => x.name)).toEqual(['A', 'B', 'C', 'D', 'E'])
+    const by = Object.fromEntries(r.rows.map((x) => [x.name, x]))
+    expect(by.A).toMatchObject({ started: 12, won: 11, mostly: 11, quitDarts: 5, reached10: true, startedAnother: true, offSettings: 0, lead: '60' })
+    expect(by.B).toMatchObject({ started: 10, won: 10, startedAnother: false, quitDarts: 0 })
+    expect(by.C).toMatchObject({ mostly: 6, rarely: 5, aimedOk: true, startedAnother: true })
+    expect(by.D).toMatchObject({ started: 12, startedAnother: true })
+    expect(by.E).toMatchObject({ won: 8, reached10: false, aimedOk: false, offSettings: 8, lead: '90', quitDarts: 2 })
+    expect(r.lines.at(-1)).toBe('PASS: 4 of 5 testers say darts landed where aimed "mostly" (need 4 of 5), 3 of 5 started another leg (need 3 of 5)')
+    expect(r.lines.join('\n')).toContain('WARNING: some legs were played on settings other than the frozen set')
+    expect(r.decisionDraft).toContain('Gate 1 (throw feel) read')
+  })
+
+  it('says NOT YET when criteria are missed or fewer than 5 testers pasted', () => {
+    const r = readout([tester('A', n(11, 'mostly'), 0), tester('B', n(11, 'rarely'), 0)].join('\n\n'), { frozen: frozenKey })
+    expect(r.lines.at(-1)).toContain('NOT YET')
+    expect(r.lines.at(-1)).toContain('Only 2 testers pasted')
+  })
+
+  it('tells testers apart by device when there is no Tester line, and drops duplicate copies of a visit', () => {
+    const one = tester('A', n(3, 'mostly'), 0).replace('Tester: A\n', '')
+    const two = tester('A', n(5, 'mostly'), 0).replace('Tester: A\n', '').replace('A phone', 'B phone')
+    const r = readout(`${one}\n\n${one}\n\n${two}`, { frozen: frozenKey })
+    expect(r.rows.map((x) => [x.device, x.won])).toEqual([
+      ['A phone', 3],
+      ['B phone', 5],
+    ])
+  })
+
+  it('works through the command line flag', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'readout-'))
+    const file = join(dir, 'in.txt')
+    writeFileSync(file, tester('A', n(2, 'mostly'), 0))
+    const out = execFileSync('node', ['scripts/analyse-runs.mjs', file, '--readout'], { encoding: 'utf8' })
+    expect(out).toContain('tester | phone')
+    expect(out).toContain('Draft for docs/decisions.md')
   })
 })
