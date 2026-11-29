@@ -126,12 +126,156 @@ export function analyse(text) {
   return out
 }
 
+// ---- Gate 1 readout: one row per tester, one verdict ----
+const LEG_FULL = /^Leg \d+: (\d+) darts, \d+ busts, (won|not finished), landed where aimed: ([a-z ]+?) \(settings (.*), starts at throw (\d+)\)\s*$/
+const TESTER_LINE = /^(?:#+\s*)?Tester\s*[:-]\s*(\S.*)$/i
+const DEVICE_LINE = /^Device:\s*(.*)$/
+const GATE_LEGS = 10
+
+/**
+ * Gate 1 readout (rule in docs/roadmap.md). Paste every tester's "Copy my results" text into one file and put a line
+ * `Tester: <name>` before each tester's paste (without it, testers are told apart by their Device line).
+ * Returns { rows, lines, decisionDraft }. `opts.frozen` is the frozen settings key (the part of a leg's
+ * "settings ..." text, e.g. `#v1&rad=25;lead=60`); without it the most common key is taken as frozen.
+ * Proxies, since the spoken answers are the real measure: criterion 1 = "mostly" is at least half of a tester's rated
+ * legs; criterion 2 = the tester won 10 legs and then started an 11th.
+ */
+export function readout(text, opts = {}) {
+  const testers = new Map() // name -> { name, device, visits }
+  let tester = null
+  let visit = null
+  let current = null
+  const touch = (name) => {
+    if (!testers.has(name)) testers.set(name, { name, visits: new Map(), device: '' })
+    return testers.get(name)
+  }
+  let pendingHeader = null
+  const beginVisit = (v) => {
+    const rec = touch(tester ?? 'unknown')
+    visit = { id: v.id, isCurrent: v.isCurrent, legs: [], throws: 0, valid: true }
+    rec.visits.set(`${v.id}#${rec.visits.size}`, visit)
+  }
+  const lines = text.split(/\r?\n/).map((l) => l.trim())
+  let explicit = null
+  for (const line of lines) {
+    const t = TESTER_LINE.exec(line)
+    if (t && !/^Tungstrike/.test(line)) {
+      explicit = t[1].trim()
+      tester = null
+      visit = null
+      continue
+    }
+    const d = DEVICE_LINE.exec(line)
+    if (RESULTS_HEADER.test(line)) {
+      current = { id: RESULTS_HEADER.exec(line)[1], isCurrent: true }
+      visit = null
+      tester = explicit
+      pendingHeader = current
+      continue
+    }
+    if (d && pendingHeader) {
+      tester = explicit ?? (d[1] || 'unknown')
+      explicit = null
+      touch(tester).device = d[1]
+      pendingHeader = null
+      beginVisit(current)
+      continue
+    }
+    const e = EARLIER_HEADER.exec(line)
+    if (e) {
+      beginVisit({ id: e[1], isCurrent: false })
+      continue
+    }
+    if (!visit) continue
+    const m = LEG_FULL.exec(line)
+    if (m) visit.legs.push({ darts: +m[1], won: m[2] === 'won', rating: m[3], key: m[4], start: +m[5] })
+    else if (RUN_CODE_LINE.test(line)) {
+      const code = line.replace(RUN_CODE_LINE, '').trim()
+      try {
+        visit.throws = decodeRunCode(code).throws.length
+        visit.valid = true
+      } catch {
+        visit.valid = false
+      }
+    }
+  }
+  return summarise(testers, opts)
+}
+
+function summarise(testers, opts) {
+  // Dedupe copies of one visit: keep the one with the most throws (ties to the later one).
+  for (const t of testers.values()) {
+    const best = new Map()
+    for (const [k, v] of t.visits) {
+      if (!v.valid) continue
+      const prev = best.get(v.id)
+      if (!prev || v.throws >= t.visits.get(prev).throws) best.set(v.id, k)
+    }
+    for (const [k, v] of [...t.visits]) if (v.valid ? best.get(v.id) !== k : best.has(v.id)) t.visits.delete(k)
+  }
+  const allKeys = new Map()
+  for (const t of testers.values()) for (const v of t.visits.values()) for (const l of v.legs) allKeys.set(l.key, (allKeys.get(l.key) ?? 0) + 1)
+  const frozen = opts.frozen ?? [...allKeys.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? ''
+  const leadOf = (key) => /;lead=(\d+)/.exec(key)?.[1] ?? '?'
+
+  const rows = []
+  for (const t of testers.values()) {
+    const visits = [...t.visits.values()]
+    const legs = visits.flatMap((v) => v.legs)
+    const won = legs.filter((l) => l.won).length
+    const rated = legs.filter((l) => l.rating !== 'not rated')
+    const count = (r) => rated.filter((l) => l.rating === r).length
+    const cur = visits.findLast((v) => v.isCurrent) ?? visits.at(-1)
+    const lastWon = cur ? cur.legs.filter((l) => l.won).at(-1) : undefined
+    const quitDarts = cur ? Math.max(0, cur.throws - (lastWon ? lastWon.start + lastWon.darts : 0)) : 0
+    const lastLeg = cur?.legs.at(-1)
+    const inProgress = cur && cur.throws > (lastLeg ? lastLeg.start + lastLeg.darts : 0) ? 1 : 0
+    const started = legs.length + inProgress
+    const leads = [...new Set(legs.map((l) => leadOf(l.key)))]
+    const off = legs.filter((l) => l.key !== frozen).length
+    const mostly = count('mostly')
+    rows.push({
+      name: t.name, device: t.device, started, won, mostly, sometimes: count('sometimes'), rarely: count('rarely'),
+      reached10: won >= GATE_LEGS, startedAnother: started > GATE_LEGS, quitDarts,
+      lead: leads.join('/') || '?', offSettings: off,
+      aimedOk: rated.length > 0 && mostly * 2 >= rated.length,
+    })
+  }
+  const n = rows.length
+  const ok1 = rows.filter((r) => r.aimedOk).length
+  const ok2 = rows.filter((r) => r.reached10 && r.startedAnother).length
+  const pass = n >= 5 && ok1 >= 4 && ok2 >= 3
+  const verdict = `${pass ? 'PASS' : 'NOT YET'}: ${ok1} of ${n} testers say darts landed where aimed "mostly" (need 4 of 5), ${ok2} of ${n} started another leg (need 3 of 5)` +
+    (n < 5 ? `. Only ${n} testers pasted: Gate 1 needs 5.` : '')
+  const out = ['tester | phone | legs started | won | mostly/sometimes/rarely | reached 10 | started another | darts after last win | lead (ms) | legs off frozen settings']
+  for (const r of rows) {
+    out.push(
+      `${r.name} | ${r.device || 'n/a'} | ${r.started} | ${r.won} | ${r.mostly}/${r.sometimes}/${r.rarely} | ${r.reached10 ? 'yes' : 'no'} | ${r.startedAnother ? 'yes' : 'no'} | ${r.quitDarts} | ${r.lead} | ${r.offSettings}`,
+    )
+  }
+  out.push(`frozen settings used for the check: ${frozen || 'none found'}`)
+  if (rows.some((r) => r.offSettings > 0)) out.push('WARNING: some legs were played on settings other than the frozen set (see the last column).')
+  out.push(verdict)
+  const decisionDraft = [
+    `- **${new Date().toISOString().slice(0, 10)} · Gate 1 (throw feel) read.** ${pass ? 'Passed' : 'Not passed (check the spoken answers before deciding)'}.`,
+    `  From pasted results (proxies): ${ok1} of ${n} said "mostly" on at least half their rated legs; ${ok2} of ${n} started an 11th leg.`,
+    '  Spoken answers (Sam to fill in): aimed Mostly/Sometimes/Rarely, wanted another leg Yes/No.',
+    `  Frozen settings: ${frozen || 'unknown'}. Why: the roadmap rule, 4 of 5 "mostly" and 3 of 5 start another leg.`,
+  ].join('\n')
+  return { rows, lines: out, decisionDraft }
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const file = process.argv[2]
   if (!file) {
     console.error('Usage: node scripts/analyse-runs.mjs <file with run codes, share links or pasted results> (needs Node 22.18 or newer)')
     process.exitCode = 1
   } else {
-    console.log(analyse(readFileSync(file, 'utf8')).join('\n'))
+    const text = readFileSync(file, 'utf8')
+    if (process.argv.includes('--readout')) {
+      const fi = process.argv.indexOf('--frozen')
+      const r = readout(text, { frozen: fi > 0 && !process.argv[fi + 1]?.startsWith('--') ? process.argv[fi + 1] : undefined })
+      console.log(`${r.lines.join('\n')}\n\nDraft for docs/decisions.md:\n${r.decisionDraft}`)
+    } else console.log(analyse(text).join('\n'))
   }
 }

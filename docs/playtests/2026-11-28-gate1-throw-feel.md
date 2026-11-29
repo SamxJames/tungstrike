@@ -54,3 +54,13 @@ fallback, or drop the project. Don't build cards on a throw that doesn't feel go
   T20 / in 20 / near 20 rates, per-turn average. A "log gap detected" note means that run may not replay every dart.
 - "Legs played" for the table: use `won` (finished legs) from that output, since `legs started` includes an unfinished
   leg. A tester counts toward "10 or more legs" at 10+ won.
+
+## 6. One-table readout (after all five have pasted)
+Put a line `Tester: <name>` above each tester's paste (without it, testers are told apart by their Device line), save
+everything in one file, then run `node scripts/analyse-runs.mjs <file> --readout --frozen '<settings key>'`.
+The settings key is the text after `settings` in a "Leg" line (for example `#v1&rad=25;lead=60`); leave `--frozen` out to
+use the most common one. You get one row per tester (legs, Mostly/Sometimes/Rarely, reached 10 legs, started another leg,
+darts thrown after their last win, release lead, legs played on other settings), the pass/fail line from the roadmap and
+a draft entry for `docs/decisions.md`.
+The script can only judge from the paste: "aimed ok" = Mostly on at least half of rated legs, "started another" = an 11th
+leg. The spoken answers (questions 1 and 2) are the real measure: check them before recording the verdict.
