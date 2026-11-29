@@ -12,10 +12,10 @@ Full tester link: `https://tungstrike-git-gate1-sam-dev-projects.vercel.app/#v1&
 - Once testers have the link, the throw is frozen until Gate 1 is read (see `docs/decisions.md`).
 
 ## 2. Message to paste into WhatsApp
-> Hi! Could you test a small darts game for me? It's free and runs in your phone's browser, nothing to install: <LINK>.
-> Please play on your own phone and play as many legs as you like, at least 10 if you can (about 3 minutes a leg, so
-> 30 to 40 minutes in total, any time this week). Each leg ends on a double, like real darts.
-> When you're done, tap "Copy my results" and paste the text back to me here, then answer 3 quick questions.
+> Could you test a small free darts game for me on your own phone? Open <LINK> (nothing to install) and play at least 10
+> legs if you can, about 3 minutes each; every leg ends on a double, like real darts.
+> When you're done, tap "Copy my results" and paste the text back to me here.
+> Then please answer a few quick questions: did the darts land where you aimed, did you want another go, what felt off?
 
 Notes for Sam:
 - The current build has no Send button (the feedback form address is not set), so results come back by paste to you.
@@ -24,10 +24,10 @@ Notes for Sam:
 - Mix: 3 who know darts, 2 casual, at least one mid-range Android.
 
 ## 3. Questions (ask after they finish)
-These tie to the two pass criteria. The game already asks question 1 after every won leg (Mostly / Sometimes / Rarely).
+Questions 1 and 2 are the two pass criteria; 3 to 5 are context for tuning. The game already asks question 1 after every won leg (Mostly / Sometimes / Rarely).
 1. Overall, did darts land where you aimed? **Mostly / Sometimes / Rarely** (pass criterion 1).
-2. Did you want to play another leg when you stopped? **Yes / No / Not sure** (pass criterion 2; we also count from the
-   results whether they started a leg without being asked).
+2. Did you want to play another leg when you stopped? **Yes / No / Not sure** (pass criterion 2; the results only show legs
+   started, not whether they were asked, so this answer is the measure).
 3. What felt off? (free text: timing, the crosshair, the release button, anything)
 4. Which phone and browser were you on?
 5. Anything confusing before your first throw?
@@ -52,4 +52,5 @@ fallback, or drop the project. Don't build cards on a throw that doesn't feel go
 - Save all pastes into one file, then run `node scripts/analyse-runs.mjs <file>` (Node 22.18+). It replays every run code
   and prints one line per run: legs started and won, darts per won leg, busts, on-target %, timing share of misses,
   T20 / in 20 / near 20 rates, per-turn average. A "log gap detected" note means that run may not replay every dart.
-- "Legs played" for the table comes from `legs started` in that output. A tester counts toward "10 or more legs" at 10+.
+- "Legs played" for the table: use `won` (finished legs) from that output, since `legs started` includes an unfinished
+  leg. A tester counts toward "10 or more legs" at 10+ won.
