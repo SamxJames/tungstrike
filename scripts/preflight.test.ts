@@ -12,6 +12,7 @@ const by = (rs: Awaited<ReturnType<typeof run>>, name: string) => rs.find((r) =>
 
 describe('checkSettingsHash', () => {
   it('accepts a link with settings', () => expect(checkSettingsHash('#v1&rad=25&lead=60').ok).toBe(true))
+  it('rejects unknown keys', () => expect(checkSettingsHash('#v1&zz=5').ok).toBe(false))
   it.each(['', '#', '#v1', '#v1&<<SAM: PASTE THE FROZEN LAB SETTINGS HERE>>'])('rejects %j', (h) => expect(checkSettingsHash(h).ok).toBe(false))
 })
 
