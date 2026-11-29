@@ -128,7 +128,7 @@ export function analyse(text) {
 
 // ---- Gate 1 readout: one row per tester, one verdict ----
 const LEG_FULL = /^Leg \d+: (\d+) darts, \d+ busts, (won|not finished), landed where aimed: ([a-z ]+?) \(settings (.*), starts at throw (\d+)\)\s*$/
-const TESTER_LINE = /^(?:#+\s*)?Tester\s*[:-]?\s*(.+)$/i
+const TESTER_LINE = /^(?:#+\s*)?Tester\s*[:-]\s*(\S.*)$/i
 const DEVICE_LINE = /^Device:\s*(.*)$/
 const GATE_LEGS = 10
 
@@ -138,7 +138,7 @@ const GATE_LEGS = 10
  * Returns { rows, lines, decisionDraft }. `opts.frozen` is the frozen settings key (the part of a leg's
  * "settings ..." text, e.g. `#v1&rad=25;lead=60`); without it the most common key is taken as frozen.
  * Proxies, since the spoken answers are the real measure: criterion 1 = "mostly" is at least half of a tester's rated
- * legs; criterion 2 = the tester started an 11th leg (more than the 10 asked for).
+ * legs; criterion 2 = the tester won 10 legs and then started an 11th.
  */
 export function readout(text, opts = {}) {
   const testers = new Map() // name -> { name, device, visits }
@@ -152,7 +152,7 @@ export function readout(text, opts = {}) {
   let pendingHeader = null
   const beginVisit = (v) => {
     const rec = touch(tester ?? 'unknown')
-    visit = { id: v.id, isCurrent: v.isCurrent, legs: [], throws: 0 }
+    visit = { id: v.id, isCurrent: v.isCurrent, legs: [], throws: 0, valid: true }
     rec.visits.set(`${v.id}#${rec.visits.size}`, visit)
   }
   const lines = text.split(/\r?\n/).map((l) => l.trim())
@@ -175,6 +175,7 @@ export function readout(text, opts = {}) {
     }
     if (d && pendingHeader) {
       tester = explicit ?? (d[1] || 'unknown')
+      explicit = null
       touch(tester).device = d[1]
       pendingHeader = null
       beginVisit(current)
@@ -206,10 +207,11 @@ function summarise(testers, opts) {
   for (const t of testers.values()) {
     const best = new Map()
     for (const [k, v] of t.visits) {
+      if (!v.valid) continue
       const prev = best.get(v.id)
       if (!prev || v.throws >= t.visits.get(prev).throws) best.set(v.id, k)
     }
-    for (const [k, v] of [...t.visits]) if (best.get(v.id) !== k) t.visits.delete(k)
+    for (const [k, v] of [...t.visits]) if (v.valid ? best.get(v.id) !== k : best.has(v.id)) t.visits.delete(k)
   }
   const allKeys = new Map()
   for (const t of testers.values()) for (const v of t.visits.values()) for (const l of v.legs) allKeys.set(l.key, (allKeys.get(l.key) ?? 0) + 1)
@@ -223,7 +225,7 @@ function summarise(testers, opts) {
     const won = legs.filter((l) => l.won).length
     const rated = legs.filter((l) => l.rating !== 'not rated')
     const count = (r) => rated.filter((l) => l.rating === r).length
-    const cur = visits.find((v) => v.isCurrent) ?? visits[0]
+    const cur = visits.findLast((v) => v.isCurrent) ?? visits.at(-1)
     const lastWon = cur ? cur.legs.filter((l) => l.won).at(-1) : undefined
     const quitDarts = cur ? Math.max(0, cur.throws - (lastWon ? lastWon.start + lastWon.darts : 0)) : 0
     const lastLeg = cur?.legs.at(-1)
@@ -241,7 +243,7 @@ function summarise(testers, opts) {
   }
   const n = rows.length
   const ok1 = rows.filter((r) => r.aimedOk).length
-  const ok2 = rows.filter((r) => r.startedAnother).length
+  const ok2 = rows.filter((r) => r.reached10 && r.startedAnother).length
   const pass = n >= 5 && ok1 >= 4 && ok2 >= 3
   const verdict = `${pass ? 'PASS' : 'NOT YET'}: ${ok1} of ${n} testers say darts landed where aimed "mostly" (need 4 of 5), ${ok2} of ${n} started another leg (need 3 of 5)` +
     (n < 5 ? `. Only ${n} testers pasted: Gate 1 needs 5.` : '')
@@ -272,7 +274,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     const text = readFileSync(file, 'utf8')
     if (process.argv.includes('--readout')) {
       const fi = process.argv.indexOf('--frozen')
-      const r = readout(text, { frozen: fi > 0 ? process.argv[fi + 1] : undefined })
+      const r = readout(text, { frozen: fi > 0 && !process.argv[fi + 1]?.startsWith('--') ? process.argv[fi + 1] : undefined })
       console.log(`${r.lines.join('\n')}\n\nDraft for docs/decisions.md:\n${r.decisionDraft}`)
     } else console.log(analyse(text).join('\n'))
   }
