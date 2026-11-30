@@ -44,7 +44,7 @@ export function format(violations) {
 function main(base) {
   const git = (...a) => execFileSync('git', a, { encoding: 'utf8' })
   const range = `${base}...HEAD`
-  const changed = git('diff', '--name-only', range).split('\n').filter(Boolean)
+  const changed = git('diff', '--no-renames', '--name-only', range).split('\n').filter(Boolean)
   const css = changed.includes(CSS_FILE) ? git('diff', '-U0', range, '--', CSS_FILE) : ''
   const v = findViolations(changed, css)
   console.log(format(v))
