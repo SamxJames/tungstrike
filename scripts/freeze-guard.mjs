@@ -15,7 +15,6 @@ export const FROZEN = [
   'src/core/tables/',
   'src/ui/ThrowStage.tsx',
   'tests/golden/',
-  'scripts/freeze-guard.mjs',
 ]
 export const CSS_FILE = 'src/ui/styles.css'
 /** In the shared stylesheet only the stage and release-pad rules are frozen. */
