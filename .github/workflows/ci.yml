@@ -20,6 +20,13 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      # Until Gate 1 is read (2026-12-06) a PR must not change the tester throw. Remove after Gate 1, with Sam's OK.
+      - name: Freeze guard
+        if: github.event_name == 'pull_request'
+        run: node scripts/freeze-guard.mjs origin/${{ github.base_ref }}
 
       - name: Detect app
         id: app
