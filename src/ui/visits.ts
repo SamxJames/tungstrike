@@ -86,7 +86,17 @@ export function saveVisit(input: VisitRecord, storage?: Storage): boolean {
   const at = all.findIndex((v) => v.visit === record.visit)
   if (at >= 0) all[at] = record
   else all.push(record)
-  return saveJson(VISITS_KEY, all.slice(-MAX_VISITS), s)
+  return saveJson(VISITS_KEY, trim(all), s)
+}
+
+/** Keep the newest MAX_VISITS, but throw away already-sent visits first so unsent darts are the last to go. */
+function trim(all: VisitRecord[]): VisitRecord[] {
+  let excess = all.length - MAX_VISITS
+  if (excess <= 0) return all
+  const drop = new Set<VisitRecord>()
+  for (const v of all) if (excess > 0 && v.sent) { drop.add(v); excess-- }
+  for (const v of all) if (excess > 0 && !drop.has(v)) { drop.add(v); excess-- }
+  return all.filter((v) => !drop.has(v))
 }
 
 /** Earlier visits that were never sent and have at least one dart, oldest first. The current visit is left out. */
