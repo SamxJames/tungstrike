@@ -2,6 +2,12 @@
 
 Newest first. Each entry: date · decision · why · what would change it.
 
+- **2026-11-28 · Lab release pad sits at the bottom of the screen (#12).** Why: it is in thumb reach, at least 96px tall, with the board above and sliders scrolling over it. Left for after Gate 1: 60 ms default lead, rating a won leg after reload (both touch the frozen setting). Change if: testers can't reach the pad one-handed.
+
+- **2026-11-28 · Drill verdict band stays at 10-40% T20 (#11, lead on Sam's behalf).** Why: it is feedback for testers of very different skill; the 15-25% first-timer target is still printed by the analysis script, so Gate 1 is measured against it. Change if: testers find the verdict misleading.
+
+- **2026-11-28 · Vercel project created, with a long-lived `gate1` branch for one stable preview link.** Why: testers get one link whose build matches the frozen setting; production stays untouched and no data store exists yet. Change if: Gate 1 passes and M1 needs a production deploy (Sam's call).
+
 - **2026-11-28 · Claude also merges `risk:high` PRs after review (Sam's call).** Why: Sam wants maximum autonomy and reviews from his phone only when it matters. Rules: same as the 2026-11-27 entry, except high-risk PRs merge once CI `check` is green and a reviewer subagent is satisfied, and are reported in the next standup. Still stops for Sam: permission or hook config, secrets/accounts/money, anything public or a production deploy, changes to the frozen Gate 1 throw setting before 2026-12-06, the run-log v1 format and golden files, and anything that contradicts the brief or the Never list. Also approved today: auto-send of tester results (#29), which replaces the 2026-11-27 "nothing leaves the phone except by Send/Copy" rule once built. Change if: an autonomous high-risk merge causes harm or Sam wants review back.
 
 - **2026-11-27 · Claude develops autonomously and merges `risk:low` PRs (Sam's call).** Why: Sam has 5-10 hours a week
