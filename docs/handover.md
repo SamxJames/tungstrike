@@ -3,27 +3,32 @@
 Kept current by `/handover` at the end of every Claude Code session. Read this first.
 
 ## Status
-- **Milestone:** M0 (Foundations and Throw Lab) is built on branch `feat/m0-foundations` (worktree `.claude/worktrees/m0`),
-  final fix wave done, all checks green. Not merged, not deployed. Next: PR to `main` once Sam has looked.
+- **Milestone:** M0 (Foundations and Throw Lab) is **merged to `main`**. The Gate 1 test build lives on the long-lived
+  `gate1` branch, which has a Vercel preview at `https://tungstrike-git-gate1-sam-dev-projects.vercel.app` (preview only, nothing in production).
 - What it does: `/` is a solo 501 leg with par, warm-up and lead check, and a "did darts land where you aimed?" rating per
-  won leg; `/lab` tunes the throw with sliders, a 10-dart drill report and share links. Results go out by Send (form) or
-  Copy; throw logs survive reloads on the phone until sent. `node scripts/analyse-runs.mjs <file>` replays pasted results.
+  won leg; `/lab` tunes the throw with sliders (release pad at the bottom, in thumb reach), a 10-dart drill report and
+  share links. Results go out by Send (form) or Copy; throw logs survive reloads until sent.
+- Gate 1 tooling: `npm run preflight -- <tester link>` checks the link before you send it; `node scripts/analyse-runs.mjs <file> --readout`
+  gives one row per tester and the pass/fail line. Playtest pack: `docs/playtests/2026-11-28-gate1-throw-feel.md`.
+- The tester throw setting is **frozen until Gate 1 is read on 2026-12-06** (a CI guard for this is in PR #43).
 - Spec: `docs/superpowers/specs/2026-11-16-m0-foundations-throw-lab.md`.
 
 ## Open threads
-- Open the M0 PR from `feat/m0-foundations` (mobile screenshots attached), then a Vercel preview link for testers.
-- Deferred on purpose: Lab pad position, drill verdict band, extra stats (timing share, T20 rate, 3-dart average).
+- Board: `agent-ready` issues #24-#29, #31-#35 (polish, accessibility, performance, auto-send #29, fail-once kit).
+- #12 still has two items that change a setting default or the frozen throw (60 ms default lead, rating a won leg after reload): hold until Gate 1 is read.
+- #36 (HUD over board numbers on short screens) held until Gate 1 is read. #30 (M1 spec shortlist) starts when Gate 1 passes.
+- Deferred on purpose: extra Lab stats (timing share, T20 rate, 3-dart average are in the analysis script).
 
 ## Waiting on Sam
-- Tune the throw in `/lab` on your phone and freeze the settings for Gate 1 (share the link).
-- Feedback form: create one (Formspree recommended: it takes JSON posts; Tally has no public JSON endpoint as far as we
-  know), then set `VITE_FEEDBACK_URL` in Vercel (preview and production) and add the name to `.env.example` by hand.
-- Vercel: connect the repo and send the preview link.
-- Line up 5 non-Sam phone testers for Gate 1 (target 2026-12-06).
-- Name checks (domain, UKIPO/EUIPO/USPTO, handles): see `docs/brief.md`.
+- Freeze the tester throw setting from `/lab` on your phone (share the link) for Gate 1.
+- Feedback form: create one (Formspree recommended), set `VITE_FEEDBACK_URL` in Vercel (preview and production), and add the name to `.env.example` by hand.
+- Line up 5 non-Sam phone testers for Gate 1 (#8, target 2026-12-06).
+- Name checks: domain, UKIPO/EUIPO/USPTO, handles (#7; see `docs/brief.md`).
+- Open PRs that are yours: #9 (board setup) and #43 (freeze guard, touches the frozen throw files list).
 
 ## Session log
 (newest first, one or two lines each)
+- 2026-11-30: #25 handover tidied: M0 merged, gate1 preview, waiting-on-Sam list refreshed; decisions logged.
 - 2026-11-30: #12 (part) full visit store now drops already-sent visits before unsent ones. Still open on #12: 60 ms default lead (a setting default, after Gate 1), rating a won leg after a reload.
 - 2026-11-29: #23 Gate 1 readout: `node scripts/analyse-runs.mjs <file> --readout` gives one row per tester, the pass/fail line and a decisions.md draft. Add `Tester: <name>` lines in the paste file.
 - 2026-11-29: #22 `npm run preflight -- <tester link>` checks login wall, frozen settings, feedback form and build vs `gate1`. Run it before sending the link.
