@@ -24,6 +24,7 @@ Kept current by `/handover` at the end of every Claude Code session. Read this f
 
 ## Session log
 (newest first, one or two lines each)
+- 2026-11-30: #12 (part) full visit store now drops already-sent visits before unsent ones. Still open on #12: 60 ms default lead (a setting default, after Gate 1), rating a won leg after a reload.
 - 2026-11-29: #23 Gate 1 readout: `node scripts/analyse-runs.mjs <file> --readout` gives one row per tester, the pass/fail line and a decisions.md draft. Add `Tester: <name>` lines in the paste file.
 - 2026-11-29: #22 `npm run preflight -- <tester link>` checks login wall, frozen settings, feedback form and build vs `gate1`. Run it before sending the link.
 - 2026-11-29: #19 Gate 1 playtest pack written (`docs/playtests/2026-11-28-gate1-throw-feel.md`). Sam still pastes the frozen Lab settings into the link.

@@ -53,6 +53,15 @@ describe('saveVisit / loadUnsentVisits', () => {
     for (let i = 1; i <= MAX_VISITS + 2; i++) saveVisit(rec(`v${i}`, { startedAt: i }), s)
     expect(loadUnsentVisits('z', s).map((v) => v.visit)).toEqual(['v3', 'v4', 'v5', 'v6', 'v7'])
   })
+  it('drops sent visits before unsent ones when the store is full', () => {
+    const s = memory()
+    saveVisit(rec('a', { startedAt: 1 }), s)
+    saveVisit(rec('b', { startedAt: 2 }), s)
+    markSent(['b'], s)
+    for (const v of ['c', 'd', 'e', 'f']) saveVisit(rec(v), s)
+    // 'b' was sent, so it goes first; the oldest unsent visit 'a' is kept.
+    expect(loadUnsentVisits('z', s).map((v) => v.visit)).toEqual(['a', 'c', 'd', 'e', 'f'])
+  })
   it('never stores more throws than the decoder accepts, so a long visit still loads after a reload', () => {
     const s = memory()
     const long = Array.from({ length: MAX_THROWS + 25 }, (_, i) => dart(i % 150))
