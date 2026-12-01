@@ -19,7 +19,7 @@ One thing that would have made them play again:
 ```
 
 ## 2. Reading the pattern
-Run `node scripts/analyse-runs.mjs <file> --readout` and match what you see:
+Run `node scripts/analyse-runs.mjs <file>` (per-run on-target %, timing share of misses) and again with `--readout` (one row per tester), then match what you see:
 
 | What the numbers and notes say | Likely cause | Try first |
 |---|---|---|
