@@ -61,6 +61,7 @@ export function Leg() {
   const [copyText, setCopyText] = useState('')
   // Bumped whenever the payload content changes, so a send/copy that finishes late cannot mark newer data as sent.
   const statusVersion = useRef(0)
+  const lastAutoKey = useRef<string | null>(null)
 
   /** Sent/Copied/fallback text only describe the payload they were made from: clear them whenever it changes. */
   const resetResultsStatus = () => {
@@ -128,11 +129,12 @@ export function Leg() {
     // The stage index must equal this dart's position in the log; if not, the log no longer replays faithfully.
     if (e.index !== runInputs.current.length) logGap.current = true
     runInputs.current.push(e.input)
+    const wasWon = flowRef.current!.leg.won
     const next = onDart(flowRef.current!, e.result.bed)
     advance(next)
     resetResultsStatus()
     persist()
-    if (next.leg.won) void autoSend() // leg finished: send before the rating question
+    if (next.leg.won && !wasWon) void autoSend() // leg just finished: send before the rating question
   }
 
   const rate = (rating: Rating) => {
@@ -177,6 +179,7 @@ export function Leg() {
 
   /** After a Send that returned OK or a Copy that worked: those earlier visits are done, and so is this one unless it moved on. */
   const delivered = (p: ResultsPayload, version: number) => {
+    lastAutoKey.current = autoSendKey(p) // anything just delivered by hand needs no automatic repeat
     const ids = p.earlier.map((e) => e.visit)
     if (version === statusVersion.current) ids.push(visit)
     markSent(ids)
@@ -196,15 +199,14 @@ export function Leg() {
    * Quietly send what this visit already holds (no new data) when a leg ends, a rating is given, or the tab hides or
    * closes, so a tester who quits mid-leg still sends their throws. Skips if nothing new since the last send. Never throws.
    */
-  const lastAutoKey = useRef<string | null>(null)
-  const autoSend = async () => {
+  const autoSend = async (closing = false) => {
     if (!FEEDBACK_URL || (runInputs.current.length === 0 && warm.current.inputs.length === 0)) return
     const p = payload()
     const key = autoSendKey(p)
     if (key === null || key === lastAutoKey.current) return
     lastAutoKey.current = key
     const version = statusVersion.current
-    const ok = await sendResults(FEEDBACK_URL, p, fetch, true)
+    const ok = await sendResults(FEEDBACK_URL, p, fetch, closing)
     if (ok) delivered(p, version)
     else if (lastAutoKey.current === key) lastAutoKey.current = null // try again at the next trigger
   }
@@ -212,8 +214,8 @@ export function Leg() {
   const autoSendRef = useRef(autoSend)
   autoSendRef.current = autoSend
   useEffect(() => {
-    const onHide = () => { if (document.visibilityState === 'hidden') void autoSendRef.current() }
-    const onPageHide = () => void autoSendRef.current()
+    const onHide = () => { if (document.visibilityState === 'hidden') void autoSendRef.current(true) }
+    const onPageHide = () => void autoSendRef.current(true)
     document.addEventListener('visibilitychange', onHide)
     window.addEventListener('pagehide', onPageHide)
     return () => {

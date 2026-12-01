@@ -99,11 +99,13 @@ export function parseStoredLegs(stored: unknown): LegRecord[] {
 export async function sendResults(url: string | undefined, payload: ResultsPayload, fetchFn: typeof fetch = fetch, keepalive = false): Promise<boolean> {
   if (!url) return false
   try {
+    const body = JSON.stringify(payload)
     const res = await fetchFn(url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify(payload),
-      ...(keepalive ? { keepalive: true } : {}),
+      body,
+      // Browsers cap keepalive bodies near 64 KB; over that, a plain request is better than a failed one.
+      ...(keepalive && body.length < 60000 ? { keepalive: true } : {}),
     })
     return res.ok
   } catch {
@@ -113,13 +115,13 @@ export async function sendResults(url: string | undefined, payload: ResultsPaylo
 
 /**
  * What an automatic send would carry, as a short fingerprint. Auto-send skips a payload whose fingerprint matches the
- * last one that went out, so a tab that hides twice with nothing new sends once. Returns null when nothing was thrown.
+ * last one that went out, so a tab that hides twice (earlier visits are left out: they drop away once delivered) with nothing new sends once. Returns null when nothing was thrown.
  */
 export function autoSendKey(p: ResultsPayload): string | null {
   const nothing = (run: string, warm: string | null) => !warm && !run
-  if (nothing(p.run, p.warmup) && p.legs.length === 0 && p.earlier.length === 0) return null
+  if (nothing(p.run, p.warmup) && p.legs.length === 0) return null
   const legs = p.legs.map((l) => `${l.darts}.${l.busts}.${l.won ? 1 : 0}.${l.rating ?? '-'}`).join(',')
-  return [p.visit, p.run, p.warmup ?? '', legs, p.earlier.map((e) => `${e.visit}:${e.run}:${e.legs.length}`).join(',')].join('|')
+  return [p.visit, p.run, p.warmup ?? '', legs, p.logGap ? 'gap' : ''].join('|')
 }
 
 /** Printed at the start of a visit's block when a dart was reported out of order (the analyse script looks for this prefix). */
