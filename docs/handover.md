@@ -29,6 +29,7 @@ Kept current by `/handover` at the end of every Claude Code session. Read this f
 
 ## Session log
 (newest first, one or two lines each)
+- 2026-12-01: #28 fail-once week kit written (`docs/playtests/fail-once-kit.md`): notes template, pattern table, 4 candidate Forgiving settings (none applied). Docs only.
 - 2026-12-01: #26 performance baseline: CI now fails if built JS (gzipped) grows past 21.9 kB + 20% (`npm run perf:budget`, baseline in `perf-budget.json`); `npm run perf:baseline` measures frame drops and tap-to-dart delay at 4x slow CPU. Tooling only.
 - 2026-11-30: #25 handover tidied: M0 merged, gate1 preview, waiting-on-Sam list refreshed; decisions logged.
 - 2026-11-30: #12 (part) full visit store now drops already-sent visits before unsent ones. Still open on #12: 60 ms default lead (a setting default, after Gate 1), rating a won leg after a reload.
