@@ -19,11 +19,13 @@ Newest first. Each entry: date · decision · why · what would change it.
   and the repo's "Allow auto-merge" setting are on. Change if: an autonomous merge breaks `main`, or Sam wants tighter
   control. Replaces the earlier "Sam merges" gate (2026-11-15 workflow entry).
 
+- **2026-12-01 · Results auto-send (#29, Sam's option A of 2026-11-28).** After each finished leg, after a rating, and when the tab hides or closes, the phone posts the visit's data to the feedback form (same payload as Send, nothing new; `keepalive` so a closing tab still delivers). Repeats with no new data are skipped. Needs `VITE_FEEDBACK_URL`; without it nothing is sent. Why: a tester who quits mid-leg is the data Gate 1 needs most. Change if: testers object, or the form rejects the volume.
 - **2026-11-27 · Visits are kept on the phone until they are sent.** After every dart, rating and "Another leg", the leg
   screen saves this visit's throw logs (seed, frozen settings, every dart's target and release time, the warm-up darts)
   to `localStorage` (`ts.visits.v1`, last 5 visits); ratings stay in `ts.legs.v1`. On the next load, visits never sent go
-  out with the next Send or Copy, each as its own entry, and are then marked sent. Nothing leaves the phone except by
-  Send/Copy. Why: a reload or a discarded background tab used to lose the throw log and strand the ratings, and Gate 1
+  out with the next Send or Copy, each as its own entry, and are then marked sent. (Superseded 2026-11-28 by auto-send, #29: results
+  also send by themselves after each leg and when the tab hides or closes, only what the visit already holds; Send and
+  Copy stay as fallback.) Why: a reload or a discarded background tab used to lose the throw log and strand the ratings, and Gate 1
   needs both. Private tabs cannot store anything, so the results panel says so. Change if: testers report confusing
   repeats, or a backend replaces the form.
 - **2026-11-27 · No offscreen board cache.** The board is redrawn every frame. Evidence: the mobile playtest measured
