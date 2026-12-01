@@ -14,12 +14,14 @@ Full tester link: `https://tungstrike-git-gate1-sam-dev-projects.vercel.app/#v1&
 ## 2. Message to paste into WhatsApp
 > Could you test a small free darts game for me on your own phone? Open <LINK> (nothing to install) and play at least 10
 > legs if you can, about 3 minutes each; every leg ends on a double, like real darts.
-> When you're done, tap "Copy my results" and paste the text back to me here.
+> Your throws and ratings send themselves to me automatically after each leg and when you close the page. Nothing else
+> is collected. If the page says it could not send, tap "Copy my results" and paste the text back to me here.
 > Then please answer a few quick questions: did the darts land where you aimed, did you want another go, what felt off?
 
 Notes for Sam:
 - The current build has no Send button (the feedback form address is not set), so results come back by paste to you.
-  When auto-send ships (#29), change the last line of the message.
+  Auto-send (#29) is built: once the form address is set, results go out after each leg and when the tab hides or
+  closes, and the message above tells testers so. Until the address is set, keep the paste fallback.
 - Testers are told to play as many as they like, not exactly 10 (decision 2026-11-16, wording A).
 - Mix: 3 who know darts, 2 casual, at least one mid-range Android.
 

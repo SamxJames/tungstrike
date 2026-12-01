@@ -25,10 +25,11 @@ Kept current by `/handover` at the end of every Claude Code session. Read this f
 - Feedback form: create one (Formspree recommended), set `VITE_FEEDBACK_URL` in Vercel (preview and production), and add the name to `.env.example` by hand.
 - Line up 5 non-Sam phone testers for Gate 1 (#8, target 2026-12-06).
 - Name checks: domain, UKIPO/EUIPO/USPTO, handles (#7; see `docs/brief.md`).
-- Open PRs that are yours: #9 (board setup) and #43 (freeze guard, touches the frozen throw files list).
+- Open PRs that are yours: the #29 auto-send PR (review and merge; risk:high), #9 (board setup) and #43 (freeze guard, touches the frozen throw files list).
 
 ## Session log
 (newest first, one or two lines each)
+- 2026-12-01: #29 auto-send built (after each leg, after a rating, on tab hide/close; skips repeats; needs `VITE_FEEDBACK_URL`). PR open for Sam: it changes what leaves the phone. Playtest pack message updated.
 - 2026-12-01: #28 fail-once week kit written (`docs/playtests/fail-once-kit.md`): notes template, pattern table, 4 candidate Forgiving settings (none applied). Docs only.
 - 2026-12-01: #26 performance baseline: CI now fails if built JS (gzipped) grows past 21.9 kB + 20% (`npm run perf:budget`, baseline in `perf-budget.json`); `npm run perf:baseline` measures frame drops and tap-to-dart delay at 4x slow CPU. Tooling only.
 - 2026-11-30: #25 handover tidied: M0 merged, gate1 preview, waiting-on-Sam list refreshed; decisions logged.

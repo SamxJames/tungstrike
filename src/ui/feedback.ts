@@ -96,18 +96,32 @@ export function parseStoredLegs(stored: unknown): LegRecord[] {
 }
 
 /** POST the results as JSON. Resolves false (never throws) when there is no URL, the network fails, or the reply is not OK. */
-export async function sendResults(url: string | undefined, payload: ResultsPayload, fetchFn: typeof fetch = fetch): Promise<boolean> {
+export async function sendResults(url: string | undefined, payload: ResultsPayload, fetchFn: typeof fetch = fetch, keepalive = false): Promise<boolean> {
   if (!url) return false
   try {
+    const body = JSON.stringify(payload)
     const res = await fetchFn(url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify(payload),
+      body,
+      // Browsers cap keepalive bodies near 64 KB; over that, a plain request is better than a failed one.
+      ...(keepalive && body.length < 60000 ? { keepalive: true } : {}),
     })
     return res.ok
   } catch {
     return false
   }
+}
+
+/**
+ * What an automatic send would carry, as a short fingerprint. Auto-send skips a payload whose fingerprint matches the
+ * last one that went out, so a tab that hides twice (earlier visits are left out: they drop away once delivered) with nothing new sends once. Returns null when nothing was thrown.
+ */
+export function autoSendKey(p: ResultsPayload): string | null {
+  const nothing = (run: string, warm: string | null) => !warm && !run
+  if (nothing(p.run, p.warmup) && p.legs.length === 0) return null
+  const legs = p.legs.map((l) => `${l.darts}.${l.busts}.${l.won ? 1 : 0}.${l.rating ?? '-'}`).join(',')
+  return [p.visit, p.run, p.warmup ?? '', legs, p.logGap ? 'gap' : ''].join('|')
 }
 
 /** Printed at the start of a visit's block when a dart was reported out of order (the analyse script looks for this prefix). */

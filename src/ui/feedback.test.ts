@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest'
 import { DEFAULT_SETTINGS } from '../core/settings.ts'
 import { decodeRunCode } from '../core/replay.ts'
-import { buildPayload, parseStoredLegs, resultsText, sendResults } from './feedback.ts'
+import { autoSendKey, buildPayload, parseStoredLegs, resultsText, sendResults } from './feedback.ts'
 import type { LegRecord, ResultsPayload } from './feedback.ts'
 import { loadUnsentVisits, markSent, saveVisit } from './visits.ts'
 import type { VisitRecord } from './visits.ts'
@@ -145,5 +145,27 @@ describe('resultsText with earlier visits and log gaps', () => {
     expect(gapLine).toBeGreaterThan(gappy)
     expect(gapLine).toBeLessThan(lines.indexOf('Run code: GAPRUN'))
     expect(lines.findIndex((l) => l.startsWith('Earlier visit clean'))).toBeGreaterThan(lines.indexOf('Run code: GAPRUN'))
+  })
+})
+
+describe('auto-send', () => {
+  it('asks the browser to finish the request when the tab closes (keepalive), only when told to', async () => {
+    const f = vi.fn(async () => new Response('{}', { status: 200 }))
+    await sendResults('https://x', payload, f as unknown as typeof fetch, true)
+    await sendResults('https://x', payload, f as unknown as typeof fetch)
+    const calls = f.mock.calls as unknown as [string, RequestInit][]
+    expect(calls[0][1].keepalive).toBe(true)
+    expect(calls[1][1].keepalive).toBeUndefined()
+  })
+  it('sends nothing when nothing has been thrown yet', () => {
+    expect(autoSendKey({ ...payload, legs: [], run: '', warmup: null })).toBeNull()
+  })
+  it('gives the same key for the same data, and a new key once a dart, leg or rating changes', () => {
+    const k = autoSendKey(payload)
+    expect(k).not.toBeNull()
+    expect(autoSendKey({ ...payload })).toBe(k)
+    expect(autoSendKey({ ...payload, run: 'RUNCODE2' })).not.toBe(k)
+    expect(autoSendKey({ ...payload, legs: [{ ...leg, rating: 'rarely' }] })).not.toBe(k)
+    expect(autoSendKey({ ...payload, legs: [leg, leg] })).not.toBe(k)
   })
 })
