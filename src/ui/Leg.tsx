@@ -237,7 +237,7 @@ export function Leg() {
           <button class="btn" data-testid="skip-warmup" onClick={() => startPlaying(settings)}>Skip</button>
         </div>
         {suggest && (
-          <div class="overlay">
+          <div class="overlay" role="dialog" aria-label="Adjust timing for this phone">
             <p data-testid="lead-advice">Your taps run {leadAdvice(suggest, settings.leadMs).direction}. Adjust for this phone?</p>
             <p class="muted">{leadAdvice(suggest, settings.leadMs).group}</p>
             <div class="row">
@@ -260,13 +260,15 @@ export function Leg() {
         )}
         <button class="btn" data-testid="copy-results" onClick={copy}>Copy my results</button>
       </div>
-      {sent === 'ok' && <p>Sent. Thank you!</p>}
-      {sent === 'failed' && <p>Could not send. Tap "Copy my results" and paste them to Sam.</p>}
-      {copied === 'ok' && <p>Copied.</p>}
+      <div role="status">
+        {sent === 'ok' && <p>Sent. Thank you!</p>}
+        {sent === 'failed' && <p>Could not send. Tap "Copy my results" and paste them to Sam.</p>}
+        {copied === 'ok' && <p>Copied.</p>}
+      </div>
       {copied === 'failed' && (
         <>
           <p>Could not copy. Select this text and copy it by hand.</p>
-          <textarea readOnly rows={6} style={{ width: '100%', maxWidth: 420 }} value={copyText} onFocus={(e) => e.currentTarget.select()} />
+          <textarea readOnly rows={6} aria-label="Your results, to copy by hand" style={{ width: '100%', maxWidth: 420 }} value={copyText} onFocus={(e) => e.currentTarget.select()} />
         </>
       )}
       {earlier.length > 0 && (
@@ -301,7 +303,7 @@ export function Leg() {
         <button class="btn results-btn" data-testid="open-results" onClick={() => setShowResults(true)}>Results</button>
       )}
       {overlayOpen && (
-        <div class="overlay">
+        <div class="overlay" role="dialog" aria-label={leg.won ? 'Leg won' : 'Your results so far'}>
           {leg.won ? (
             <>
               <h2>Leg won in {leg.dartsTotal} darts</h2>
@@ -309,7 +311,7 @@ export function Leg() {
               {flow.awaitingRating ? (
                 <>
                   <p>Did darts land where you aimed?</p>
-                  <div class="row">
+                  <div class="row" role="group" aria-label="Did darts land where you aimed?">
                     <button class="btn" data-testid="rating-mostly" onClick={() => rate('mostly')}>Mostly</button>
                     <button class="btn" data-testid="rating-sometimes" onClick={() => rate('sometimes')}>Sometimes</button>
                     <button class="btn" data-testid="rating-rarely" onClick={() => rate('rarely')}>Rarely</button>

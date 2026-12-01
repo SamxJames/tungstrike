@@ -29,6 +29,7 @@ Kept current by `/handover` at the end of every Claude Code session. Read this f
 
 ## Session log
 (newest first, one or two lines each)
+- 2026-12-01: #27 accessibility pass (PR open, not merged: adds a screen-reader line to `ThrowStage.tsx`): dialogs labelled, results status announced, focus ring, landing chip announced, 3 new checks in `tests/e2e/a11y.spec.ts`. Webkit and 200% zoom screenshots not run in the cloud.
 - 2026-12-01: #26 performance baseline: CI now fails if built JS (gzipped) grows past 21.9 kB + 20% (`npm run perf:budget`, baseline in `perf-budget.json`); `npm run perf:baseline` measures frame drops and tap-to-dart delay at 4x slow CPU. Tooling only.
 - 2026-11-30: #25 handover tidied: M0 merged, gate1 preview, waiting-on-Sam list refreshed; decisions logged.
 - 2026-11-30: #12 (part) full visit store now drops already-sent visits before unsent ones. Still open on #12: 60 ms default lead (a setting default, after Gate 1), rating a won leg after a reload.
