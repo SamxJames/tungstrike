@@ -56,3 +56,7 @@ button { font: inherit; color: inherit; }
 .hud-skip { position: fixed; top: 0; right: 8px; z-index: 3; height: 48px; display: flex; align-items: center; }
 .hud-skip .btn { min-height: 44px; padding: 0 14px; }
 .results-btn { position: fixed; left: 8px; top: 54px; z-index: 3; min-height: 44px; padding: 0 12px; background: rgba(20, 23, 28, 0.85); }
+
+/* Accessibility: a clear keyboard focus ring on everything tappable, and text only screen readers hear. */
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }

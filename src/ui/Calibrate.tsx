@@ -43,7 +43,7 @@ export function Calibrate(props: {
   }
 
   return (
-    <div class="overlay">
+    <div class="overlay" role="dialog" aria-modal="true" aria-label="Quick timing check">
       {props.intro && (
         <div data-testid="calibrate-intro">
           <h1 style={{ margin: 0 }}>Tungstrike</h1>
@@ -63,7 +63,7 @@ export function Calibrate(props: {
           Skip
         </button>
       )}
-      <div class="pad" data-testid="calibrate-pad" style={{ width: '90%', height: '35dvh', minHeight: '120px', flex: 'none' }} onPointerDown={tap}>
+      <div class="pad" data-testid="calibrate-pad" style={{ width: '90%', height: '35dvh', minHeight: '120px', flex: 'none' }} role="button" aria-label="Tap here in time with the bar" onPointerDown={tap}>
         TAP
       </div>
     </div>

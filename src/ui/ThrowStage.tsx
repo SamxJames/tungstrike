@@ -135,7 +135,8 @@ export function ThrowStage(props: ThrowStageProps) {
       <div class="board-wrap" style={{ flex: props.boardFlex ?? 6 }}>
         <canvas ref={canvasRef} data-testid="board" onPointerDown={onBoardDown} />
         {props.hud !== undefined && <div class="hud">{props.hud}</div>}
-        {chip !== null && <div class="chip">{chip}</div>}
+        {chip !== null && <div class="chip" aria-hidden="true">{chip}</div>}
+        <div class="sr-only" role="status">{chip ?? ''}</div>
         {!props.fixedTarget && (
           <button class="whole-board" data-testid="whole-board" onClick={() => setWhole(true)}>
             Whole board
