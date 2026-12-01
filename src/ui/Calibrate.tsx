@@ -31,7 +31,7 @@ export function Calibrate(props: {
     return () => cancelAnimationFrame(raf)
   }, [])
 
-  const tap = (e: PointerEvent) => {
+  const tap = (e: Event) => {
     if (finished.current) return
     errors.current.push(tapError(e.timeStamp, t0.current))
     const n = errors.current.length
@@ -43,7 +43,7 @@ export function Calibrate(props: {
   }
 
   return (
-    <div class="overlay" role="dialog" aria-modal="true" aria-label="Quick timing check">
+    <div class="overlay" role="dialog" aria-label="Quick timing check">
       {props.intro && (
         <div data-testid="calibrate-intro">
           <h1 style={{ margin: 0 }}>Tungstrike</h1>
@@ -63,7 +63,7 @@ export function Calibrate(props: {
           Skip
         </button>
       )}
-      <div class="pad" data-testid="calibrate-pad" style={{ width: '90%', height: '35dvh', minHeight: '120px', flex: 'none' }} role="button" aria-label="Tap here in time with the bar" onPointerDown={tap}>
+      <div class="pad" data-testid="calibrate-pad" style={{ width: '90%', height: '35dvh', minHeight: '120px', flex: 'none' }} role="button" aria-label="Tap here in time with the bar" tabIndex={0} onPointerDown={tap} onKeyDown={(e) => { if ((e.key === 'Enter' || e.key === ' ') && !e.repeat) { e.preventDefault(); tap(e) } }}>
         TAP
       </div>
     </div>

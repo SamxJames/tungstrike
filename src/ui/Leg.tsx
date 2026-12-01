@@ -237,7 +237,7 @@ export function Leg() {
           <button class="btn" data-testid="skip-warmup" onClick={() => startPlaying(settings)}>Skip</button>
         </div>
         {suggest && (
-          <div class="overlay" role="dialog" aria-modal="true" aria-label="Adjust timing for this phone">
+          <div class="overlay" role="dialog" aria-label="Adjust timing for this phone">
             <p data-testid="lead-advice">Your taps run {leadAdvice(suggest, settings.leadMs).direction}. Adjust for this phone?</p>
             <p class="muted">{leadAdvice(suggest, settings.leadMs).group}</p>
             <div class="row">
@@ -303,7 +303,7 @@ export function Leg() {
         <button class="btn results-btn" data-testid="open-results" onClick={() => setShowResults(true)}>Results</button>
       )}
       {overlayOpen && (
-        <div class="overlay" role="dialog" aria-modal="true" aria-label={leg.won ? 'Leg won' : 'Your results so far'}>
+        <div class="overlay" role="dialog" aria-label={leg.won ? 'Leg won' : 'Your results so far'}>
           {leg.won ? (
             <>
               <h2>Leg won in {leg.dartsTotal} darts</h2>
