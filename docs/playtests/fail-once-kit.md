@@ -35,17 +35,17 @@ Defaults today: wobble 25, loop 1600 ms, shape 100 (figure-8), scatter cap 10, l
 
 - **A. Calmer crosshair:** wobble 18, loop 2000 ms, everything else default. Smaller and slower: easiest to time, least
   change to the feel of the board.
-- **B. Fairer landing:** wobble 22, scatter cap 5, everything else default. Keeps the pace, shrinks bad-luck misses.
+- **B. Fairer landing:** scatter cap 5, everything else default. The scatter cap is the whole point: same pace, fewer bad-luck misses.
 - **C. Lead nudge:** default settings but lead 100 ms (or 20 ms if testers say it fires early). Lead is a per-phone
   setting, so test it on the phone that complained.
 - **D. Full forgiving (last resort):** wobble 15, loop 2200 ms, scatter cap 3. Likely to pass the "aimed" question but
-  risks feeling too easy; check the 3-dart average stays plausible (about 40-65 per turn).
+  risks feeling too easy; check the 3-dart average stays plausible (a guess of 40-65 per turn until the M1 simulator can confirm it).
 
 Ask `game-designer` to review the pick before anything is applied. Use `balance-analyst` once the M1 simulator exists.
 
 ## 4. Running the week
 1. Pick **one** candidate from section 3 (Sam's call; it changes the frozen setting and a setting default).
-2. Tune it in `/lab`, freeze it, share link, replace the link in the pack.
+2. Tune it in `/lab`, freeze it, share link, replace the link in the pack. The share link does **not** carry lead: set lead on each tester's own phone.
 3. Re-test with the **same five** if they will, or five new people. Record in the table below.
 4. Read on the same rule: 4 of 5 "Mostly", and 3 of 5 start another leg.
 
