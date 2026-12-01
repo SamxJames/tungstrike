@@ -19,7 +19,9 @@
     "check": "npm run guard && npm run lint && npm run typecheck && npm test",
     "e2e": "playwright test",
     "gen:tables": "node scripts/gen-tables.mjs",
-    "preflight": "node scripts/preflight.mjs"
+    "preflight": "node scripts/preflight.mjs",
+    "perf:budget": "node scripts/perf-budget.mjs",
+    "perf:baseline": "node scripts/perf-baseline.mjs"
   },
   "dependencies": {
     "preact": "^11.2.0"

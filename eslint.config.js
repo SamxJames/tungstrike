@@ -10,6 +10,7 @@ export default defineConfig(
   tseslint.configs.recommended,
   { files: ['src/**/*.{ts,tsx}', 'tests/**/*.ts'], languageOptions: { globals: globals.browser } },
   { files: ['scripts/**/*.{mjs,ts}', '*.config.{js,ts}'], languageOptions: { globals: globals.node } },
+  { files: ['scripts/perf-baseline.mjs'], languageOptions: { globals: { ...globals.node, ...globals.browser } } }, // page.evaluate callbacks run in the browser
   {
     files: ['src/core/**/*.ts'],
     rules: { 'no-restricted-globals': ['error', 'window', 'document', 'navigator', 'localStorage', 'performance', 'fetch'] },

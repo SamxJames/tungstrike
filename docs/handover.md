@@ -8,6 +8,7 @@ Kept current by `/handover` at the end of every Claude Code session. Read this f
 - What it does: `/` is a solo 501 leg with par, warm-up and lead check, and a "did darts land where you aimed?" rating per
   won leg; `/lab` tunes the throw with sliders (release pad at the bottom, in thumb reach), a 10-dart drill report and
   share links. Results go out by Send (form) or Copy; throw logs survive reloads until sent.
+- Perf tooling: `npm run perf:budget` (JS size, runs in CI) and `npm run perf:baseline` (slow-CPU frame check, run by hand).
 - Gate 1 tooling: `npm run preflight -- <tester link>` checks the link before you send it; `node scripts/analyse-runs.mjs <file> --readout`
   gives one row per tester and the pass/fail line. Playtest pack: `docs/playtests/2026-11-28-gate1-throw-feel.md`.
 - The tester throw setting is **frozen until Gate 1 is read on 2026-12-06** (a CI guard for this is in PR #43).
@@ -28,6 +29,7 @@ Kept current by `/handover` at the end of every Claude Code session. Read this f
 
 ## Session log
 (newest first, one or two lines each)
+- 2026-12-01: #26 performance baseline: CI now fails if built JS (gzipped) grows past 21.9 kB + 20% (`npm run perf:budget`, baseline in `perf-budget.json`); `npm run perf:baseline` measures frame drops and tap-to-dart delay at 4x slow CPU. Tooling only.
 - 2026-11-30: #25 handover tidied: M0 merged, gate1 preview, waiting-on-Sam list refreshed; decisions logged.
 - 2026-11-30: #12 (part) full visit store now drops already-sent visits before unsent ones. Still open on #12: 60 ms default lead (a setting default, after Gate 1), rating a won leg after a reload.
 - 2026-11-29: #23 Gate 1 readout: `node scripts/analyse-runs.mjs <file> --readout` gives one row per tester, the pass/fail line and a decisions.md draft. Add `Tester: <name>` lines in the paste file.
