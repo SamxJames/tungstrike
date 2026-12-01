@@ -62,6 +62,7 @@ export function Leg() {
   // Bumped whenever the payload content changes, so a send/copy that finishes late cannot mark newer data as sent.
   const statusVersion = useRef(0)
   const lastAutoKey = useRef<string | null>(null)
+  const autoInFlight = useRef(false)
 
   /** Sent/Copied/fallback text only describe the payload they were made from: clear them whenever it changes. */
   const resetResultsStatus = () => {
@@ -203,10 +204,12 @@ export function Leg() {
     if (!FEEDBACK_URL || (runInputs.current.length === 0 && warm.current.inputs.length === 0)) return
     const p = payload()
     const key = autoSendKey(p)
-    if (key === null || key === lastAutoKey.current) return
+    if (key === null || (key === lastAutoKey.current && !(closing && autoInFlight.current))) return // closing with a plain send still in flight: send again with keepalive
     lastAutoKey.current = key
     const version = statusVersion.current
+    autoInFlight.current = true
     const ok = await sendResults(FEEDBACK_URL, p, fetch, closing)
+    autoInFlight.current = false
     if (ok) delivered(p, version)
     else if (lastAutoKey.current === key) lastAutoKey.current = null // try again at the next trigger
   }
