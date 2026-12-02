@@ -180,6 +180,9 @@ test('leg: first screen names the game, explains it, and has a big Skip above th
   await page.goto('/')
   await expect(page.getByTestId('calibrate-intro')).toContainText('Tungstrike')
   await expect(page.getByTestId('calibrate-intro')).toContainText('A darts game: time your tap to throw.')
+  await expect(page.getByTestId('calibrate-how')).toHaveText('Count down from 501. Tap to throw. Finish on a double.')
+  await expect(page.getByTestId('skip-calibration')).toHaveText('Skip and play')
+  await expect(page.getByText("checks this phone's timing")).toBeVisible()
   const skip = (await page.getByTestId('skip-calibration').boundingBox())!
   const pad = (await page.getByTestId('calibrate-pad').boundingBox())!
   expect(skip.height).toBeGreaterThanOrEqual(48)
