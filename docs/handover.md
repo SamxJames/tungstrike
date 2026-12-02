@@ -15,6 +15,7 @@ Kept current by `/handover` at the end of every Claude Code session. Read this f
 - Deferred on purpose: Lab pad position, drill verdict band, extra stats (timing share, T20 rate, 3-dart average).
 
 ## Waiting on Sam
+- PR for #33 (first-leg hint): the strip makes the board a little shorter on the first leg only. Merge it, or wait until after Gate 1 (2026-12-06)?
 - Tune the throw in `/lab` on your phone and freeze the settings for Gate 1 (share the link).
 - Feedback form: create one (Formspree recommended: it takes JSON posts; Tally has no public JSON endpoint as far as we
   know), then set `VITE_FEEDBACK_URL` in Vercel (preview and production) and add the name to `.env.example` by hand.
@@ -24,5 +25,6 @@ Kept current by `/handover` at the end of every Claude Code session. Read this f
 
 ## Session log
 (newest first, one or two lines each)
+- 2026-12-02: #33 first-leg how-to-play strip above the board (dismissible, remembered on the phone, first leg only). Board is ~60px shorter until dismissed, so PR held for Sam. Throw untouched.
 - 2026-11-27: M0 final fix wave: visits kept across reloads, private-tab notice, landscape fixes, first-screen intro,
   overlay contrast, CI build step, guard hardening, more pinned tests and a second replay golden.

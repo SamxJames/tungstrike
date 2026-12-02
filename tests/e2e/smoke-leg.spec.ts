@@ -241,3 +241,25 @@ for (const clipboard of ['accepts', 'rejects'] as const) {
     await expect(page.locator('textarea')).toHaveCount(0)
   })
 }
+
+test('leg: first-leg hint shows once, can be dismissed, and does not return', async ({ page }, info) => {
+  await page.goto('/')
+  await page.getByTestId('skip-calibration').click()
+  await page.getByTestId('skip-warmup').click()
+  const hint = page.getByTestId('leg-hint')
+  await expect(hint).toBeVisible()
+  // It sits above the board and never overlaps the board or the pad.
+  const h = (await hint.boundingBox())!
+  const b = (await page.getByTestId('board').boundingBox())!
+  const p = (await page.getByTestId('release-pad').boundingBox())!
+  expect(h.y + h.height).toBeLessThanOrEqual(b.y + 1)
+  expect(h.y + h.height).toBeLessThanOrEqual(p.y)
+  await page.screenshot({ path: `test-results/leg-hint-${info.project.name}.png` })
+  await page.getByTestId('hint-dismiss').click()
+  await expect(hint).toHaveCount(0)
+  await page.reload()
+  await page.getByTestId('skip-calibration').click()
+  await page.getByTestId('skip-warmup').click()
+  await expect(page.getByTestId('board')).toBeVisible()
+  await expect(page.getByTestId('leg-hint')).toHaveCount(0)
+})

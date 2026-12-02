@@ -52,4 +52,7 @@ button { font: inherit; color: inherit; }
 .btn:disabled { opacity: 0.45; }
 .hud-skip { position: fixed; top: 0; right: 8px; z-index: 3; height: 48px; display: flex; align-items: center; }
 .hud-skip .btn { min-height: 44px; padding: 0 14px; }
-.results-btn { position: fixed; left: 8px; top: 54px; z-index: 3; min-height: 44px; padding: 0 12px; background: rgba(20, 23, 28, 0.85); }
+.results-btn { position: absolute; left: 8px; top: 54px; z-index: 3; min-height: 44px; padding: 0 12px; background: rgba(20, 23, 28, 0.85); }
+.hint { flex: 0 0 auto; display: flex; gap: 8px; align-items: center; padding: 6px 8px 6px 12px; background: var(--panel); border-bottom: 1px solid #333; font-size: 0.85rem; }
+.hint p { margin: 0; flex: 1; }
+.hint .btn { min-height: 44px; padding: 0 14px; }

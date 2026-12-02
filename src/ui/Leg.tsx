@@ -11,6 +11,7 @@ import { buildPayload, parseStoredLegs, resultsText, sendResults } from './feedb
 import type { Rating, ResultsPayload } from './feedback.ts'
 import { another as nextLeg, initFlow, onDart, rate as rateLeg } from './legFlow.ts'
 import type { LegFlow } from './legFlow.ts'
+import { dismissHint, hintDismissed } from './hint.ts'
 import { loadJson, loadLead, saveJson, saveLead } from './store.ts'
 import { ThrowStage } from './ThrowStage.tsx'
 import type { ThrowEvent } from './ThrowStage.tsx'
@@ -56,6 +57,12 @@ export function Leg() {
   if (flowRef.current === null) flowRef.current = initFlow(parseStoredLegs(loadJson<unknown>(LEGS_KEY, [])))
   const [flow, setFlow] = useState<LegFlow>(flowRef.current)
   const [showResults, setShowResults] = useState(false)
+  // How-to-play hint: shown on the first leg only, until dismissed (remembered on this phone).
+  const [hintOpen, setHintOpen] = useState(() => !hintDismissed())
+  const closeHint = () => {
+    dismissHint()
+    setHintOpen(false)
+  }
   const [sent, setSent] = useState<'idle' | 'sending' | 'ok' | 'failed'>('idle')
   const [copied, setCopied] = useState<'idle' | 'ok' | 'failed'>('idle')
   const [copyText, setCopyText] = useState('')
@@ -280,8 +287,16 @@ export function Leg() {
     </>
   )
 
+  const showHint = hintOpen && flow.legs.length === 0 && !leg.won
   return (
-    <div style={{ height: '100dvh' }}>
+    <div style={{ height: '100dvh', display: 'flex', flexDirection: 'column' }}>
+      {showHint && (
+        <div class="hint" data-testid="leg-hint">
+          <p>Tap the board to aim. Tap the big pad to throw. 3 darts a turn: finish on a double, and if you go past zero, that turn does not count.</p>
+          <button class="btn" data-testid="hint-dismiss" onClick={closeHint}>Got it</button>
+        </div>
+      )}
+      <div style={{ flex: 1, minHeight: 0, position: 'relative' }}>
       <ThrowStage
         key="leg"
         settings={played ?? settings}
@@ -300,6 +315,7 @@ export function Leg() {
       {!overlayOpen && (
         <button class="btn results-btn" data-testid="open-results" onClick={() => setShowResults(true)}>Results</button>
       )}
+      </div>
       {overlayOpen && (
         <div class="overlay">
           {leg.won ? (
