@@ -29,6 +29,7 @@ Kept current by `/handover` at the end of every Claude Code session. Read this f
 
 ## Session log
 (newest first, one or two lines each)
+- 2026-12-02: #34 won-leg screen: rating buttons and 'Another leg' now sit pinned at the bottom edge (bottom half at 390x844 and 360x640, before and after rating). Layout only; throw untouched.
 - 2026-12-02: #32 after Copy, the line now says to paste it into chat or email and send it back to whoever invited you; the send-failed line says the same. Copy only; throw untouched.
 - 2026-12-02: #31 landing screen: one line on how to play, plain-English timing-check note, Skip is now a yellow 'Skip and play' button above the TAP box (first screen only). Copy/layout only; throw untouched.
 - 2026-12-01: #28 fail-once week kit written (`docs/playtests/fail-once-kit.md`): notes template, pattern table, 4 candidate Forgiving settings (none applied). Docs only.

@@ -307,20 +307,22 @@ export function Leg() {
               <h2>Leg won in {leg.dartsTotal} darts</h2>
               <p class="muted">{leg.dartsTotal <= DEFAULT_PAR ? `Par is ${DEFAULT_PAR}. You beat it.` : `Par is ${DEFAULT_PAR}. Beat it next leg.`}</p>
               {flow.awaitingRating ? (
-                <>
+                <div class="pin-bottom">
                   <p>Did darts land where you aimed?</p>
                   <div class="row">
                     <button class="btn" data-testid="rating-mostly" onClick={() => rate('mostly')}>Mostly</button>
                     <button class="btn" data-testid="rating-sometimes" onClick={() => rate('sometimes')}>Sometimes</button>
                     <button class="btn" data-testid="rating-rarely" onClick={() => rate('rarely')}>Rarely</button>
                   </div>
-                </>
+                </div>
               ) : (
                 <>
-                  <div class="row">
-                    <button class="btn primary wide" data-testid="another-leg" onClick={another}>Another leg</button>
-                  </div>
                   {resultsActions}
+                  <div class="pin-bottom">
+                    <div class="row">
+                      <button class="btn primary wide" data-testid="another-leg" onClick={another}>Another leg</button>
+                    </div>
+                  </div>
                 </>
               )}
             </>
