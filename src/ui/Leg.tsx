@@ -261,8 +261,8 @@ export function Leg() {
         <button class="btn" data-testid="copy-results" onClick={copy}>Copy my results</button>
       </div>
       {sent === 'ok' && <p>Sent. Thank you!</p>}
-      {sent === 'failed' && <p>Could not send. Tap "Copy my results" and paste them to Sam.</p>}
-      {copied === 'ok' && <p>Copied.</p>}
+      {sent === 'failed' && <p>Could not send. Tap "Copy my results", then paste them into your chat or email and send them back to whoever invited you.</p>}
+      {copied === 'ok' && <p data-testid="copied-next">Copied. Now paste it into your chat or email and send it back to whoever invited you.</p>}
       {copied === 'failed' && (
         <>
           <p>Could not copy. Select this text and copy it by hand.</p>

@@ -29,6 +29,7 @@ Kept current by `/handover` at the end of every Claude Code session. Read this f
 
 ## Session log
 (newest first, one or two lines each)
+- 2026-12-02: #32 after Copy, the line now says to paste it into chat or email and send it back to whoever invited you; the send-failed line says the same. Copy only; throw untouched.
 - 2026-12-02: #31 landing screen: one line on how to play, plain-English timing-check note, Skip is now a yellow 'Skip and play' button above the TAP box (first screen only). Copy/layout only; throw untouched.
 - 2026-12-01: #28 fail-once week kit written (`docs/playtests/fail-once-kit.md`): notes template, pattern table, 4 candidate Forgiving settings (none applied). Docs only.
 - 2026-12-01: #26 performance baseline: CI now fails if built JS (gzipped) grows past 21.9 kB + 20% (`npm run perf:budget`, baseline in `perf-budget.json`); `npm run perf:baseline` measures frame drops and tap-to-dart delay at 4x slow CPU. Tooling only.
