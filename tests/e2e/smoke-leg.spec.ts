@@ -124,6 +124,7 @@ test('leg: Copy my results is reachable before a win, confirms, replays to what 
   await expect(page.getByText('Your results so far')).toBeVisible()
   await page.getByTestId('copy-results').click()
   await expect(page.getByText('Copied.')).toBeVisible()
+  await expect(page.getByTestId('copied-next')).toContainText('send it back to whoever invited you')
   await page.screenshot({ path: `test-results/leg-results-${info.project.name}.png` })
   const copied = await copiedTexts(page)
   expect(copied).toHaveLength(1)
