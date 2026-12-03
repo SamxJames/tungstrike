@@ -55,6 +55,6 @@ button { font: inherit; color: inherit; }
 .row .btn { flex: 1 1 auto; }
 .row .btn.wide { flex: 1 1 100%; }
 .btn:disabled { opacity: 0.45; }
-.hud-skip { position: fixed; top: 0; right: 8px; z-index: 3; height: 48px; display: flex; align-items: center; }
+.hud-skip { position: fixed; top: calc(env(safe-area-inset-top) + 8px); right: 8px; z-index: 3; height: 48px; display: flex; align-items: center; }
 .hud-skip .btn { min-height: 44px; padding: 0 14px; }
 .results-btn { position: fixed; left: 8px; top: 54px; z-index: 3; min-height: 44px; padding: 0 12px; background: rgba(20, 23, 28, 0.85); }

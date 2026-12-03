@@ -20,10 +20,13 @@ export function tapError(tapMs: number, startMs: number): number {
  * Words for a lead suggestion. Late/early comes from the change against the current lead (more lead means the taps
  * ran late), and the group line is the one the Lab report shows.
  */
-export function leadAdvice(s: LeadSuggestion, currentLeadMs: number): { direction: 'late' | 'early'; group: string } {
+export function leadAdvice(s: LeadSuggestion, currentLeadMs: number): { direction: 'late' | 'early'; group: string; plain: string } {
   const tw = (u: number) => (u / UNITS_PER_TREBLE_WIDTH).toFixed(1)
+  const change = s.leadMs - currentLeadMs
+  const direction = change >= 0 ? 'late' : 'early'
   return {
-    direction: s.leadMs - currentLeadMs >= 0 ? 'late' : 'early',
+    direction,
+    plain: `Your taps land a bit ${direction}. Shift your timing by ${Math.abs(change)} ms?`,
     group: `Group ${tw(s.before)} → ${tw(s.after)} treble widths with ${s.leadMs >= 0 ? '+' : ''}${s.leadMs} ms.`,
   }
 }
