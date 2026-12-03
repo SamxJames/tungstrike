@@ -22,7 +22,7 @@ export function tapError(tapMs: number, startMs: number): number {
  */
 export function leadAdvice(s: LeadSuggestion, currentLeadMs: number): { direction: 'late' | 'early'; group: string; plain: string } {
   const tw = (u: number) => (u / UNITS_PER_TREBLE_WIDTH).toFixed(1)
-  const change = s.leadMs - currentLeadMs
+  const change = snapLead(s.leadMs) - currentLeadMs
   const direction = change >= 0 ? 'late' : 'early'
   return {
     direction,

@@ -240,7 +240,7 @@ export function Leg() {
           <div class="overlay">
             <p data-testid="lead-advice">{leadAdvice(suggest, settings.leadMs).plain}</p>
             <div class="row">
-              <button class="btn primary" data-testid="apply-lead" onClick={() => applySuggestion(suggest)}>Apply {suggest.leadMs >= 0 ? '+' : ''}{snapLead(suggest.leadMs)} ms</button>
+              <button class="btn primary" data-testid="apply-lead" onClick={() => applySuggestion(suggest)}>Shift timing</button>
               <button class="btn" data-testid="keep-lead" onClick={() => startPlaying(settings)}>Keep as is</button>
             </div>
           </div>
