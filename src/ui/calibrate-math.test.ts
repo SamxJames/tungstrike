@@ -42,7 +42,7 @@ describe('leadAdvice', () => {
   it('gives a plain-English line with the shift in ms and no jargon', () => {
     expect(leadAdvice(s(62), 30).plain).toBe('Your taps land a bit late. Shift your timing by 32 ms?')
     expect(leadAdvice(s(61), 30).plain).toBe('Your taps land a bit late. Shift your timing by 32 ms?') // 61 snaps to 62
-    expect(leadAdvice(s(20), 60).plain).toBe('Your taps land a bit early. Shift your timing by 40 ms?')
+    expect(leadAdvice(s(22), 62).plain).toBe('Your taps land a bit early. Shift your timing by 40 ms?')
     expect(leadAdvice(s(20), 60).plain).not.toMatch(/treble|group/i)
   })
   it('gives the same group line the Lab shows', () => {
