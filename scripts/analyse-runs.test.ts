@@ -312,6 +312,28 @@ describe('readout (Gate 1)', () => {
     ])
   })
 
+  it('warns per tester about off-frozen settings and too few legs, without changing the verdict', () => {
+    const r = readout([tester('A', n(11, 'mostly'), 0), tester('B', n(4, 'mostly'), 0, { settingsKey: '#v1&rad=30;lead=90' })].join('\n\n'), { frozen: frozenKey })
+    const text = r.lines.join('\n')
+    expect(text).toContain('WARNING: B has 4 legs on settings other than the frozen set.')
+    expect(text).toContain('WARNING: B: 4 legs, bar is 10.')
+    expect(text).not.toContain('WARNING: A')
+    expect(r.lines.at(-1)).toContain('NOT YET')
+  })
+
+  it('warns when the same visit id appears under two testers', () => {
+    const a = tester('A', n(11, 'mostly'), 0)
+    const b = tester('B', n(11, 'mostly'), 0).replace('visit B', 'visit A')
+    const r = readout(`${a}\n\n${b}`, { frozen: frozenKey })
+    expect(r.lines.join('\n')).toContain('WARNING: visit A appears under A and B.')
+  })
+
+  it('warns when a visit fails replay', () => {
+    const bad = tester('A', n(11, 'mostly'), 0).replace(/^Run code: .*$/m, 'Run code: !!notacode')
+    const r = readout(bad, { frozen: frozenKey })
+    expect(r.lines.join('\n')).toMatch(/WARNING: A has 1 visit \(A\) whose run code does not replay/)
+  })
+
   it('works through the command line flag', () => {
     const dir = mkdtempSync(join(tmpdir(), 'readout-'))
     const file = join(dir, 'in.txt')

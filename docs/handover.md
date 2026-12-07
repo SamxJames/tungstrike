@@ -29,6 +29,7 @@ Kept current by `/handover` at the end of every Claude Code session. Read this f
 
 ## Session log
 (newest first, one or two lines each)
+- 2026-12-07: #54 readout warnings: `--readout` now prints per-tester warnings (off frozen settings, fewer than 10 legs, visit id under two testers, visit that fails replay). Verdict unchanged. Tooling only.
 - 2026-12-03: #35 warm-up Skip moved 8px lower with the top safe-area inset (44px tall); end-of-warm-up advice now reads 'Your taps land a bit late. Shift your timing by 40 ms?'. Copy/layout only; calibration numbers and throw untouched. Chromium e2e green; webkit could not install in the cloud sandbox.
 - 2026-12-02: #34 won-leg screen: rating buttons and 'Another leg' now sit pinned at the bottom edge (bottom half at 390x844 and 360x640, before and after rating). Layout only; throw untouched.
 - 2026-12-02: #32 after Copy, the line now says to paste it into chat or email and send it back to whoever invited you; the send-failed line says the same. Copy only; throw untouched.
