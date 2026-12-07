@@ -192,7 +192,9 @@ export function readout(text, opts = {}) {
     else if (RUN_CODE_LINE.test(line)) {
       const code = line.replace(RUN_CODE_LINE, '').trim()
       try {
-        visit.throws = decodeRunCode(code).throws.length
+        const log = decodeRunCode(code)
+        summariseRun(log) // replay too, so a code that decodes but throws is flagged
+        visit.throws = log.throws.length
         visit.valid = true
       } catch {
         visit.valid = false
@@ -203,6 +205,11 @@ export function readout(text, opts = {}) {
 }
 
 function summarise(testers, opts) {
+  // Warnings (never change the verdict): the same visit id under two testers, and visits whose run code fails replay.
+  const idOwners = new Map()
+  for (const t of testers.values()) for (const v of t.visits.values()) idOwners.set(v.id, (idOwners.get(v.id) ?? new Set()).add(t.name))
+  const warnings = []
+  for (const [id, owners] of idOwners) if (owners.size > 1) warnings.push(`WARNING: visit ${id} appears under ${[...owners].join(' and ')}. One paste may be under the wrong tester.`)
   // Dedupe copies of one visit: keep the one with the most throws (ties to the later one).
   for (const t of testers.values()) {
     const best = new Map()
@@ -212,6 +219,8 @@ function summarise(testers, opts) {
       if (!prev || v.throws >= t.visits.get(prev).throws) best.set(v.id, k)
     }
     for (const [k, v] of [...t.visits]) if (v.valid ? best.get(v.id) !== k : best.has(v.id)) t.visits.delete(k)
+    const bad = [...t.visits.values()].filter((v) => !v.valid)
+    if (bad.length > 0) warnings.push(`WARNING: ${t.name} has ${bad.length} visit${bad.length === 1 ? '' : 's'} (${bad.map((v) => v.id).join(', ')}) whose run code does not replay, so its throws are not counted (its rated legs still are).`)
   }
   const allKeys = new Map()
   for (const t of testers.values()) for (const v of t.visits.values()) for (const l of v.legs) allKeys.set(l.key, (allKeys.get(l.key) ?? 0) + 1)
@@ -255,6 +264,11 @@ function summarise(testers, opts) {
   }
   out.push(`frozen settings used for the check: ${frozen || 'none found'}`)
   if (rows.some((r) => r.offSettings > 0)) out.push('WARNING: some legs were played on settings other than the frozen set (see the last column).')
+  for (const r of rows) {
+    if (r.offSettings > 0) out.push(`WARNING: ${r.name} has ${r.offSettings} leg${r.offSettings === 1 ? '' : 's'} on settings other than the frozen set.`)
+    if (r.started < GATE_LEGS) out.push(`WARNING: ${r.name}: ${r.started} leg${r.started === 1 ? '' : 's'}, bar is ${GATE_LEGS}.`)
+  }
+  out.push(...warnings)
   out.push(verdict)
   const decisionDraft = [
     `- **${new Date().toISOString().slice(0, 10)} · Gate 1 (throw feel) read.** ${pass ? 'Passed' : 'Not passed (check the spoken answers before deciding)'}.`,
