@@ -55,7 +55,10 @@ fallback, or drop the project. Don't build cards on a throw that doesn't feel go
 - "Legs played" for the table: use `won` (finished legs) from that output, since `legs started` includes an unfinished
   leg. A tester counts toward "10 or more legs" at 10+ won.
 
-## 6. One-table readout (after all five have pasted)
+## 6. Tester support
+Short copy-paste replies for likely problems: `tester-support-sheet.md`.
+
+## 7. One-table readout (after all five have pasted)
 Put a line `Tester: <name>` above each tester's paste (without it, testers are told apart by their Device line), save
 everything in one file, then run `node scripts/analyse-runs.mjs <file> --readout --frozen '<settings key>'`.
 The settings key is the text after `settings` in a "Leg" line (for example `#v1&rad=25;lead=60`); leave `--frozen` out to
