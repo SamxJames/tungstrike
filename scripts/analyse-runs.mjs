@@ -192,7 +192,9 @@ export function readout(text, opts = {}) {
     else if (RUN_CODE_LINE.test(line)) {
       const code = line.replace(RUN_CODE_LINE, '').trim()
       try {
-        visit.throws = decodeRunCode(code).throws.length
+        const log = decodeRunCode(code)
+        summariseRun(log) // replay too, so a code that decodes but throws is flagged
+        visit.throws = log.throws.length
         visit.valid = true
       } catch {
         visit.valid = false
@@ -218,7 +220,7 @@ function summarise(testers, opts) {
     }
     for (const [k, v] of [...t.visits]) if (v.valid ? best.get(v.id) !== k : best.has(v.id)) t.visits.delete(k)
     const bad = [...t.visits.values()].filter((v) => !v.valid)
-    if (bad.length > 0) warnings.push(`WARNING: ${t.name} has ${bad.length} visit${bad.length === 1 ? '' : 's'} (${bad.map((v) => v.id).join(', ')}) whose run code does not replay, so those darts are not counted.`)
+    if (bad.length > 0) warnings.push(`WARNING: ${t.name} has ${bad.length} visit${bad.length === 1 ? '' : 's'} (${bad.map((v) => v.id).join(', ')}) whose run code does not replay, so its throws are not counted (its rated legs still are).`)
   }
   const allKeys = new Map()
   for (const t of testers.values()) for (const v of t.visits.values()) for (const l of v.legs) allKeys.set(l.key, (allKeys.get(l.key) ?? 0) + 1)
