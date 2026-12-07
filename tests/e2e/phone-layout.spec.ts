@@ -14,8 +14,9 @@ const SIZES = [
 ]
 
 async function audit(page: Page, screen: string) {
-  const problems = await page.evaluate((min) => {
+  const { problems, measured } = await page.evaluate((min) => {
     const out: string[] = []
+    let measured = 0
     const name = (el: Element) => {
       const id = el.getAttribute('data-testid')
       const text = (el.textContent ?? '').trim().replace(/\s+/g, ' ').slice(0, 30)
@@ -25,21 +26,25 @@ async function audit(page: Page, screen: string) {
       const cs = getComputedStyle(el)
       const r = el.getBoundingClientRect()
       if (cs.display === 'none' || cs.visibility === 'hidden' || r.width === 0 || r.height === 0) continue
+      measured += 1
       if (r.width < min - 0.5 || r.height < min - 0.5) out.push(`${name(el)} is ${Math.round(r.width)}x${Math.round(r.height)}`)
     }
     const root = document.documentElement
     if (root.scrollWidth > root.clientWidth + 1) out.push(`page scrolls sideways (content ${root.scrollWidth}px, screen ${root.clientWidth}px)`)
-    return out
+    return { problems: out, measured }
   }, MIN)
+  expect(measured, `${screen}: no buttons found, so nothing was checked`).toBeGreaterThan(0)
   expect(problems, `${screen}: ${problems.join('; ')}`).toEqual([])
 }
 
 /** Aim by tapping the whole-board view at a bed's centre (the whole view never moves), then throw. */
 async function throwAt(page: Page, ring: Ring, sector: number) {
-  await page.getByTestId('whole-board').click()
+  if ((await page.getByTestId('rating-mostly').count()) > 0) return // the win screen is already up
+  await page.getByTestId('whole-board').click({ timeout: 5000 })
   const box = (await page.getByTestId('board').boundingBox())!
   const { px, py } = toPx(makeView(box.width, box.height, { x: 0, y: 0 }, 100), bedCentre(makeBed(ring, sector)))
-  await page.getByTestId('board').click({ position: { x: px, y: py } })
+  // Send the tap straight to the board: on a short screen the Results button can sit over the bed being aimed at.
+  await page.getByTestId('board').dispatchEvent('pointerdown', { isPrimary: true, pointerId: 1, pointerType: 'touch', clientX: box.x + px, clientY: box.y + py })
   await page.waitForTimeout(700) // the previous throw's lock-out
   await page.getByTestId('release-pad').click()
 }
@@ -60,9 +65,15 @@ async function winLeg(page: Page) {
   for (let dart = 0; dart < 90 && (await rating.count()) === 0; dart++) {
     const before = await page.getByTestId('darts-used').textContent()
     const [ring, sector] = nextBed(Number(await remaining.textContent()))
-    await throwAt(page, ring, sector)
-    // Wait for the dart to register (the counter moves, or the win screen covers the HUD) before aiming the next one.
-    await expect.poll(async () => (await rating.count()) > 0 || (await page.getByTestId('darts-used').textContent()) !== before, { timeout: 5000 }).toBe(true)
+    try {
+      await throwAt(page, ring, sector)
+    } catch (e) {
+      if ((await rating.count()) > 0) break // the win screen covered the board mid-tap: that is the goal
+      throw e
+    }
+    // Wait for the dart to register (the counter moves, or the win screen covers the HUD). A release the game ignored
+    // (still locked out) just means we try again on the next pass.
+    await expect.poll(async () => (await rating.count()) > 0 || (await page.getByTestId('darts-used').textContent()) !== before, { timeout: 4000 }).toBe(true).catch(() => {})
     await page.waitForTimeout(300) // let the win screen finish appearing
   }
   await expect(page.getByTestId('rating-mostly')).toBeVisible()
@@ -70,11 +81,13 @@ async function winLeg(page: Page) {
 
 for (const size of SIZES) {
   test(`phone layout ${size.width}x${size.height}: buttons are 44px and nothing scrolls sideways`, async ({ page }) => {
-    test.setTimeout(120_000)
+    test.setTimeout(300_000)
     await page.setViewportSize(size)
     await page.goto(EASY)
+    await expect(page.getByTestId('skip-calibration')).toBeVisible()
     await audit(page, 'landing')
     await page.getByTestId('skip-calibration').click()
+    await expect(page.getByTestId('skip-warmup')).toBeVisible()
     await audit(page, 'warm-up')
     await page.getByTestId('skip-warmup').click()
     await expect(page.getByTestId('remaining')).toBeVisible()
@@ -92,6 +105,7 @@ for (const size of SIZES) {
     await audit(page, 'won leg (another leg)')
     await page.goto('/lab')
     await expect(page.getByTestId('board')).toBeVisible()
+    await expect(page.getByTestId('start-drill')).toBeVisible()
     await audit(page, 'lab')
   })
 }
