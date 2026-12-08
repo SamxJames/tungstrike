@@ -13,6 +13,8 @@ export default defineConfig({
     command: 'npm run dev -- --port 4173 --strictPort',
     url: 'http://localhost:4173',
     reuseExistingServer: !process.env.CI,
+    // A fake feedback address so the Send button shows; tests/e2e/data-path.spec.ts intercepts it. Nothing real is called.
+    env: { VITE_FEEDBACK_URL: 'http://localhost:4173/__feedback-test' },
   },
   projects: [
     {
