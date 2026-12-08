@@ -29,6 +29,7 @@ Kept current by `/handover` at the end of every Claude Code session. Read this f
 
 ## Session log
 (newest first, one or two lines each)
+- 2026-12-08: #58 page meta: description, Open Graph tags and an original SVG favicon on `/` and `/lab`; Lab title is now 'Throw Lab · Tungstrike'. Markup only (`tests/e2e/page-meta.spec.ts`); throw untouched. Chromium e2e green; webkit could not install in the cloud sandbox.
 - 2026-12-08: #57 data-path e2e (`tests/e2e/data-path.spec.ts`): blocked storage shows the private-tab notice; failed Send keeps the throw log; unsent visit survives a reload. Playwright dev server now gets a fake `VITE_FEEDBACK_URL` so Send shows. Test only.
 - 2026-12-07: #56 phone layout test (`tests/e2e/phone-layout.spec.ts`): at 390x844 and 360x640 it checks landing, warm-up, mid-leg, results, won-leg and /lab for buttons under 44px and sideways scroll, naming offenders. Test only.
 - 2026-12-07: #55 tester support sheet (`docs/playtests/tester-support-sheet.md`), linked from the playtest pack. Docs only.
