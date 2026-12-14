@@ -76,5 +76,8 @@ The settings key is the text after `settings` in a "Leg" line (for example `#v1&
 use the most common one. You get one row per tester (legs, Mostly/Sometimes/Rarely, reached 10 legs, started another leg,
 darts thrown after their last win, release lead, legs played on other settings), the pass/fail line from the roadmap and
 a draft entry for `docs/decisions.md`.
+What a good paste looks like, and a dry run of the readout on five made-up testers: `sample-pastes.txt`
+(run `node scripts/analyse-runs.mjs docs/playtests/sample-pastes.txt --readout`). It includes one tester on other settings,
+one under 10 legs and one corrupt code, so you can see each warning.
 The script can only judge from the paste: "aimed ok" = Mostly on at least half of rated legs, "started another" = an 11th
 leg. The spoken answers (questions 1 and 2) are the real measure: check them before recording the verdict.
