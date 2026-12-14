@@ -19,7 +19,7 @@ Full tester link: `https://tungstrike-git-gate1-sam-dev-projects.vercel.app/#v1&
 > Could you test a small free darts game for me on your own phone? Open <LINK> (nothing to install) and play at least 10
 > legs if you can, about 3 minutes each; every leg ends on a double, like real darts.
 > When you're done, tap "Send my results" (or "Copy my results" if you don't see Send) and, if you copied, paste the text back to me here.
-> You'll find both under "Results", and on the screen after you win a leg.
+> You'll find both under "Results" during a leg, and on the screen after you win a leg and answer the quick question.
 > Then please answer a few quick questions: did the darts land where you aimed, did you want another go, what felt off?
 
 Notes for Sam:
