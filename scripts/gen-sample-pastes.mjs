@@ -1,6 +1,7 @@
 // Writes docs/playtests/sample-pastes.txt: five made-up testers in the real "Copy my results" format, for a readout dry run.
 // Usage: node scripts/gen-sample-pastes.mjs [output file]   (Node 22.18+). Fully deterministic: same file every time.
 import { writeFileSync } from 'node:fs'
+import { pathToFileURL } from 'node:url'
 import { DEFAULT_SETTINGS } from '../src/core/settings.ts'
 import { encodeRunCode } from '../src/core/replay.ts'
 import { resultsText } from '../src/ui/feedback.ts'
@@ -36,7 +37,7 @@ export function samplePastes() {
   ].join('\n\n') + '\n'
 }
 
-if (process.argv[1] && import.meta.url === new URL(`file://${process.argv[1]}`).href) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const out = process.argv[2] ?? 'docs/playtests/sample-pastes.txt'
   writeFileSync(out, samplePastes())
   console.log(`wrote ${out}`)
