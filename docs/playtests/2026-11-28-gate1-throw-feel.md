@@ -1,5 +1,7 @@
 # Gate 1 playtest pack: does the throw feel good?
 
+Short version for Sam: `sam-runbook.md`.
+
 Gate rule is in `docs/roadmap.md` (Gate 1, read 2026-12-06). Five testers who are **not Sam**, each on their own phone.
 
 ## 1. The link
