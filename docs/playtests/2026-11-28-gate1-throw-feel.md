@@ -2,6 +2,8 @@
 
 Short version for Sam: `sam-runbook.md`.
 
+Last verified against the app text (`src/ui/Leg.tsx`): 2026-12-14. Re-check if button wording changes.
+
 Gate rule is in `docs/roadmap.md` (Gate 1, read 2026-12-06). Five testers who are **not Sam**, each on their own phone.
 
 ## 1. The link
@@ -16,12 +18,16 @@ Full tester link: `https://tungstrike-git-gate1-sam-dev-projects.vercel.app/#v1&
 ## 2. Message to paste into WhatsApp
 > Could you test a small free darts game for me on your own phone? Open <LINK> (nothing to install) and play at least 10
 > legs if you can, about 3 minutes each; every leg ends on a double, like real darts.
-> When you're done, tap "Copy my results" and paste the text back to me here.
+> When you're done, tap "Send my results" (or "Copy my results" if you don't see Send) and, if you copied, paste the text back to me here.
+> You'll find both under "Results" during a leg, and on the screen after you win a leg and answer the quick question.
 > Then please answer a few quick questions: did the darts land where you aimed, did you want another go, what felt off?
 
 Notes for Sam:
-- The current build has no Send button (the feedback form address is not set), so results come back by paste to you.
-  When auto-send ships (#29), change the last line of the message.
+- "Send my results" only shows when the feedback form address (`VITE_FEEDBACK_URL`) is set in Vercel. If it is not set,
+  testers see only "Copy my results" and paste it back to you; delete the "Send" wording from the message then.
+  After Copy the game tells them to paste it into chat or email and send it back to whoever invited them.
+- When a leg is won the game asks "Did darts land where you aimed?" with Mostly / Sometimes / Rarely, then shows
+  "Another leg". Testers don't need to be told this.
 - Testers are told to play as many as they like, not exactly 10 (decision 2026-11-16, wording A).
 - Mix: 3 who know darts, 2 casual, at least one mid-range Android.
 
@@ -45,6 +51,9 @@ Questions 1 and 2 are the two pass criteria; 3 to 5 are context for tuning. The 
 
 **Pass:** at least 4 of 5 say darts land where they aimed "most of the time", **and** at least 3 of 5 start another leg
 without being asked.
+
+**If fewer than 5 testers by the read date (2026-12-06):** don't call a pass or fail on fewer than 5. Read what you have
+with the readout, record it in `docs/decisions.md` as "not enough testers", and set a new read date.
 
 **Fail once:** one more week of tuning, with notes on what felt wrong. **Fail twice:** stop. Switch to the snooker
 fallback, or drop the project. Don't build cards on a throw that doesn't feel good.

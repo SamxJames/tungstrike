@@ -29,6 +29,7 @@ Kept current by `/handover` at the end of every Claude Code session. Read this f
 
 ## Session log
 (newest first, one or two lines each)
+- 2026-12-14: #65 Gate 1 playtest pack refreshed to match the app: Send/Copy my results wording, when Send appears, 'last verified' date, a fewer-than-5-testers line. Gate numbers untouched. Docs only.
 - 2026-12-14: #64 Sam's Gate 1 runbook (`docs/playtests/sam-runbook.md`, 6 steps, 17 lines). Docs only.
 - 2026-12-08: #58 page meta: description, Open Graph tags and an original SVG favicon on `/` and `/lab`; Lab title is now 'Throw Lab · Tungstrike'. Markup only (`tests/e2e/page-meta.spec.ts`); throw untouched. Chromium e2e green; webkit could not install in the cloud sandbox.
 - 2026-12-08: #57 data-path e2e (`tests/e2e/data-path.spec.ts`): blocked storage shows the private-tab notice; failed Send keeps the throw log; unsent visit survives a reload. Playwright dev server now gets a fake `VITE_FEEDBACK_URL` so Send shows. Test only.
