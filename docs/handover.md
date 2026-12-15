@@ -29,6 +29,7 @@ Kept current by `/handover` at the end of every Claude Code session. Read this f
 
 ## Session log
 (newest first, one or two lines each)
+- 2026-12-15: #67 README rewritten: how to play, the Lab, a commands table, Gate 1 pack link, frozen-setting note. Docs only.
 - 2026-12-14: #66 sample tester pastes (`docs/playtests/sample-pastes.txt`, made by `scripts/gen-sample-pastes.mjs`): 5 fake testers incl. other settings, under 10 legs and a corrupt code; a test pins the readout table and warnings. Tooling/docs only.
 - 2026-12-14: #65 Gate 1 playtest pack refreshed to match the app: Send/Copy my results wording, when Send appears, 'last verified' date, a fewer-than-5-testers line. Gate numbers untouched. Docs only.
 - 2026-12-14: #64 Sam's Gate 1 runbook (`docs/playtests/sam-runbook.md`, 6 steps, 17 lines). Docs only.
