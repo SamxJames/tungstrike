@@ -15,9 +15,10 @@ Requires Node 22.18 or newer (the scripts import `.ts` files directly). `npm ins
 
 ## How to play a leg
 
-Each leg is a 501 game on a phone-sized board. Tap to place the target (it snaps to the centre of the bed you tap), watch
-the crosshair wobble, then tap again to release the dart. Beat the par target to win the leg, then say whether the darts
-landed where you aimed. A short warm-up checks your tap timing first, and you can skip it.
+Each leg is a 501 game on a phone-sized board. Tap the board to place the target (it snaps to the centre of the bed),
+watch the crosshair wobble, then tap the pad at the bottom to throw. Finish the 501; par is the dart count to beat. After a
+won leg you say whether the darts landed where you aimed. A timing check and a 10-dart warm-up come first, and you can
+skip both.
 
 ## The Throw Lab
 
