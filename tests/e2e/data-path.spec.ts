@@ -73,3 +73,24 @@ test('a crash shows a plain message and keeps the unsent visit', async ({ page }
   await page.getByTestId('crash-reload').click()
   await expect(page.getByTestId('crash-screen')).toHaveCount(0)
 })
+
+test('banner: a garbage settings code says the link looks damaged, and play still works', async ({ page }) => {
+  await page.goto('/#garbage')
+  await expect(page.getByTestId('link-banner')).toHaveText(/This link looks damaged\. Ask for a new one\./)
+  await page.getByTestId('skip-calibration').click({ force: true })
+  await expect(page.getByTestId('link-banner')).toHaveCount(0)
+})
+
+test('banner: blocked storage says to open the link in Safari or Chrome', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'localStorage', { get() { throw new Error('blocked') }, configurable: true })
+  })
+  await page.goto('/')
+  await expect(page.getByTestId('link-banner')).toHaveText(/Open this link in Safari or Chrome\./)
+})
+
+test('banner: a good link and working storage show no banner', async ({ page }) => {
+  await page.goto('/#v1&rad=10&loop=2500&shp=100&sct=0&zm=350')
+  await expect(page.getByTestId('skip-calibration')).toBeVisible()
+  await expect(page.getByTestId('link-banner')).toHaveCount(0)
+})

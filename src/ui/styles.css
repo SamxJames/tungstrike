@@ -59,3 +59,4 @@ button { font: inherit; color: inherit; }
 .hud-skip .btn { min-height: 44px; padding: 0 14px; }
 .results-btn { position: fixed; left: 8px; top: 54px; z-index: 3; min-height: 44px; padding: 0 12px; background: rgba(20, 23, 28, 0.85); }
 .crash { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; min-height: 100dvh; padding: 24px; text-align: center; }
+.link-banner { position: fixed; top: 0; left: 0; right: 0; z-index: 30; pointer-events: none; padding: max(8px, env(safe-area-inset-top)) 12px 8px; background: #ffd23f; color: #111; font-weight: 600; text-align: center; font-size: 14px; }
