@@ -8,6 +8,7 @@ describe('isDamagedSettingsCode', () => {
     expect(isDamagedSettingsCode('#')).toBe(false)
     expect(isDamagedSettingsCode(encodeSettings(DEFAULT_SETTINGS))).toBe(false)
     expect(isDamagedSettingsCode('#v1&rad=10')).toBe(false)
+    expect(isDamagedSettingsCode('#v1&rad=10&run=abc123')).toBe(false)
   })
   it('flags garbage, cut-off, unknown or repeated parts', () => {
     for (const h of ['#garbage', '#v2&rad=10', '#v1&rad=', '#v1&rad=abc', '#v1&bogus=3', '#v1&rad=10&rad=12', '#v1&rad=10&', '#rad=10']) {
