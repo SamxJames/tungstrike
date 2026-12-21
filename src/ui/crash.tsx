@@ -13,7 +13,8 @@ export function CrashScreen() {
 
 class Boundary extends Component<{ children?: ComponentChildren }, { failed: boolean }> {
   state = { failed: false }
-  componentDidCatch() {
+  componentDidCatch(err: unknown) {
+    console.error(err)
     this.setState({ failed: true })
   }
   render() {
@@ -28,7 +29,10 @@ export function mountApp(app: ComponentChildren, root: HTMLElement) {
     shown = true
     render(<CrashScreen />, root)
   }
-  window.addEventListener('error', showCrash)
-  window.addEventListener('unhandledrejection', showCrash)
+  // Only real Errors from our own code: ignore cross-origin "Script error." (no error object) and the harmless ResizeObserver notice.
+  window.addEventListener('error', (e) => {
+    if (!(e.error instanceof Error) || /ResizeObserver/.test(e.message)) return
+    showCrash()
+  })
   render(<Boundary>{app}</Boundary>, root)
 }
