@@ -42,6 +42,8 @@ describe('sample pastes (docs/playtests/sample-pastes.txt)', () => {
     expect(md).toContain('Bar: 4 of 5')
     expect(md).toContain('docs/playtests/fail-once-kit.md')
     expect(decisionMarkdown(text, { frozen: FROZEN_KEY, date: '2026-12-20', attempt: 2 })).toContain('failed twice')
+    const four = text.split(/(?=^Tester:)/m).filter((b) => !b.startsWith('Tester: Eli')).join('')
+    expect(decisionMarkdown(four, { frozen: FROZEN_KEY, date: '2026-12-06' })).toContain('not a fail yet')
     const cli = execFileSync('node', ['scripts/analyse-runs.mjs', 'docs/playtests/sample-pastes.txt', '--readout', '--decision-md'], { encoding: 'utf8' })
     expect(cli).toContain('Gate 1 (throw feel) read.')
     expect(cli).not.toContain('Draft for docs/decisions.md')

@@ -288,7 +288,9 @@ export function decisionMarkdown(text, opts = {}) {
   const r = readout(text, opts)
   const date = opts.date ?? new Date().toISOString().slice(0, 10)
   const attempt = opts.attempt ?? 1
-  const next = r.pass
+  const next = r.rows.length < 5
+    ? `Next: not a fail yet. Only ${r.rows.length} testers pasted and Gate 1 needs 5. Collect the rest and run this again.`
+    : r.pass
     ? 'Next: Gate 1 passed, so M1 can start (issue #30 spec shortlist). Sam confirms in this file first.'
     : attempt >= 2
       ? 'Next: failed twice. Stop: snooker fallback or drop (rule in docs/roadmap.md). Sam decides.'
