@@ -276,8 +276,38 @@ function summarise(testers, opts) {
     '  Spoken answers (Sam to fill in): aimed Mostly/Sometimes/Rarely, wanted another leg Yes/No.',
     `  Frozen settings: ${frozen || 'unknown'}. Why: the roadmap rule, 4 of 5 "mostly" and 3 of 5 start another leg.`,
   ].join('\n')
-  return { rows, lines: out, decisionDraft }
+  return { rows, lines: out, decisionDraft, pass, verdict, frozen }
 }
+
+/**
+ * A ready-to-paste docs/decisions.md entry (`--decision-md`). `opts.date` is YYYY-MM-DD (default today), `opts.attempt`
+ * is 1 (first read) or 2 (after the fail-once week). Bar and next steps come from docs/roadmap.md and
+ * docs/playtests/fail-once-kit.md. Gate numbers are not changed here.
+ */
+export function decisionMarkdown(text, opts = {}) {
+  const r = readout(text, opts)
+  const date = opts.date ?? new Date().toISOString().slice(0, 10)
+  const attempt = opts.attempt ?? 1
+  const next = r.pass
+    ? 'Next: Gate 1 passed, so M1 can start (issue #30 spec shortlist). Sam confirms in this file first.'
+    : attempt >= 2
+      ? 'Next: failed twice. Stop: snooker fallback or drop (rule in docs/roadmap.md). Sam decides.'
+      : 'Next: failed once. One more week of tuning with notes on what felt wrong: use docs/playtests/fail-once-kit.md (pick one Forgiving setting, Sam decides). Fail twice means stop.'
+  const table = [
+    '  | Tester | Phone | Legs started | Won | Mostly/Sometimes/Rarely | Reached 10 | Started another |',
+    '  |---|---|---|---|---|---|---|',
+    ...r.rows.map((x) => `  | ${x.name} | ${x.device || 'n/a'} | ${x.started} | ${x.won} | ${x.mostly}/${x.sometimes}/${x.rarely} | ${x.reached10 ? 'yes' : 'no'} | ${x.startedAnother ? 'yes' : 'no'} |`),
+  ]
+  return [
+    `- **${date} · Gate 1 (throw feel) read${attempt >= 2 ? ' (second read)' : ''}.** ${r.verdict}`,
+    '  Bar: 4 of 5 say darts landed where aimed "most of the time"; 3 of 5 start another leg.',
+    ...table,
+    `  Frozen settings: ${r.frozen || 'unknown'}.`,
+    '  Spoken answers (Sam to fill in): aimed Mostly/Sometimes/Rarely, wanted another leg Yes/No.',
+    `  ${next}`,
+  ].join('\n')
+}
+
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const file = process.argv[2]
@@ -286,9 +316,12 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     process.exitCode = 1
   } else {
     const text = readFileSync(file, 'utf8')
-    if (process.argv.includes('--readout')) {
-      const fi = process.argv.indexOf('--frozen')
-      const r = readout(text, { frozen: fi > 0 && !process.argv[fi + 1]?.startsWith('--') ? process.argv[fi + 1] : undefined })
+    const fi = process.argv.indexOf('--frozen')
+    const frozen = fi > 0 && !process.argv[fi + 1]?.startsWith('--') ? process.argv[fi + 1] : undefined
+    if (process.argv.includes('--readout') && process.argv.includes('--decision-md')) {
+      console.log(decisionMarkdown(text, { frozen, attempt: process.argv.includes('--second-read') ? 2 : 1 }))
+    } else if (process.argv.includes('--readout')) {
+      const r = readout(text, { frozen })
       console.log(`${r.lines.join('\n')}\n\nDraft for docs/decisions.md:\n${r.decisionDraft}`)
     } else console.log(analyse(text).join('\n'))
   }
