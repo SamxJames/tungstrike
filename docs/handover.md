@@ -29,6 +29,7 @@ Kept current by `/handover` at the end of every Claude Code session. Read this f
 
 ## Session log
 (newest first, one or two lines each)
+- 2026-12-21: #74 crash screen: if `/` or `/lab` crashes the tester sees 'Something broke. Reload the page.' and a Reload button; stored visits and ratings are untouched (`src/ui/crash.tsx`, test in `tests/e2e/data-path.spec.ts`). Throw untouched. Chromium e2e green; webkit not installed in the cloud sandbox.
 - 2026-12-15: #68 pinned the exact Copy/Send text, visit cap and Lab share-link round trip in `src/ui/payload-text.test.ts` (changing a string now fails a test). Tests only.
 - 2026-12-15: #67 README rewritten: how to play, the Lab, a commands table, Gate 1 pack link, frozen-setting note. Docs only.
 - 2026-12-14: #66 sample tester pastes (`docs/playtests/sample-pastes.txt`, made by `scripts/gen-sample-pastes.mjs`): 5 fake testers incl. other settings, under 10 legs and a corrupt code; a test pins the readout table and warnings. Tooling/docs only.

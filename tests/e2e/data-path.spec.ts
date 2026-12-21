@@ -58,3 +58,18 @@ test('after a reload the unsent visit is still there', async ({ page }) => {
   await page.getByTestId('open-results').click()
   await expect(page.getByTestId('earlier-visits')).toContainText('1 earlier visit')
 })
+
+test('a crash shows a plain message and keeps the unsent visit', async ({ page }) => {
+  await page.route(FEEDBACK, (route) => route.abort())
+  await startPlaying(page)
+  await throwOneDart(page)
+  await page.getByTestId('open-results').click()
+  await page.getByTestId('send-results').click()
+  await expect(page.getByText('Could not send.')).toBeVisible()
+  await page.evaluate(() => setTimeout(() => { throw new Error('forced crash') }, 0))
+  await expect(page.getByTestId('crash-screen')).toContainText('Something broke. Reload the page.')
+  const visits = await page.evaluate(() => JSON.parse(localStorage.getItem('ts.visits.v1') ?? '[]') as { sent: boolean }[])
+  expect(visits).toHaveLength(1)
+  await page.getByTestId('crash-reload').click()
+  await expect(page.getByTestId('crash-screen')).toHaveCount(0)
+})
