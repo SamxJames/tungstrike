@@ -29,6 +29,7 @@ Kept current by `/handover` at the end of every Claude Code session. Read this f
 
 ## Session log
 (newest first, one or two lines each)
+- 2026-12-21: #76 `node scripts/analyse-runs.mjs <file> --readout --decision-md` prints a ready decisions.md entry (date, tester table, verdict vs the bar, fail-once/fail-twice next step; `--second-read` for the retest). Tooling only; gate numbers untouched.
 - 2026-12-21: #75 link banner: a yellow strip says 'Open this link in Safari or Chrome.' when storage is blocked and 'This link looks damaged. Ask for a new one.' for a bad settings code (`src/ui/linkBanner.ts`, `LinkBanner.tsx`). Taps pass through it; first tap or 12 s hides it. Settings and throw untouched. Chromium e2e green; webkit not installed in the cloud sandbox.
 - 2026-12-21: #74 crash screen: if `/` or `/lab` crashes the tester sees 'Something broke. Reload the page.' and a Reload button; stored visits and ratings are untouched (`src/ui/crash.tsx`, test in `tests/e2e/data-path.spec.ts`). Throw untouched. Chromium e2e green; webkit not installed in the cloud sandbox.
 - 2026-12-15: #68 pinned the exact Copy/Send text, visit cap and Lab share-link round trip in `src/ui/payload-text.test.ts` (changing a string now fails a test). Tests only.

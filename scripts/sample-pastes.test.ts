@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
-import { readout } from './analyse-runs.mjs'
+import { readout, decisionMarkdown } from './analyse-runs.mjs'
 import { samplePastes, FROZEN_KEY } from './gen-sample-pastes.mjs'
 
 describe('sample pastes (docs/playtests/sample-pastes.txt)', () => {
@@ -31,5 +31,21 @@ describe('sample pastes (docs/playtests/sample-pastes.txt)', () => {
   it('works from the command line, as Sam would run it', () => {
     const out = execFileSync('node', ['scripts/analyse-runs.mjs', 'docs/playtests/sample-pastes.txt', '--readout'], { encoding: 'utf8' })
     expect(out.split('\n').filter((l) => /^(Ana|Ben|Caz|Dev|Eli) \|/.test(l))).toHaveLength(5)
+  })
+
+  it('--decision-md prints a ready decisions.md entry: date, table, verdict, fail-once next step', () => {
+    const text = readFileSync('docs/playtests/sample-pastes.txt', 'utf8')
+    const md = decisionMarkdown(text, { frozen: FROZEN_KEY, date: '2026-12-06' })
+    expect(md).toContain('- **2026-12-06 · Gate 1 (throw feel) read.** NOT YET: 4 of 5 testers')
+    expect(md).toContain('| Ana | Pixel 8, Chrome | 12 | 11 | 11/0/0 | yes | yes |')
+    expect(md).toContain('| Eli | Moto G, Chrome | 10 | 10 | 10/0/0 | yes | no |')
+    expect(md).toContain('Bar: 4 of 5')
+    expect(md).toContain('docs/playtests/fail-once-kit.md')
+    expect(decisionMarkdown(text, { frozen: FROZEN_KEY, date: '2026-12-20', attempt: 2 })).toContain('failed twice')
+    const four = text.split(/(?=^Tester:)/m).filter((b) => !b.startsWith('Tester: Eli')).join('')
+    expect(decisionMarkdown(four, { frozen: FROZEN_KEY, date: '2026-12-06' })).toContain('not a fail yet')
+    const cli = execFileSync('node', ['scripts/analyse-runs.mjs', 'docs/playtests/sample-pastes.txt', '--readout', '--decision-md'], { encoding: 'utf8' })
+    expect(cli).toContain('Gate 1 (throw feel) read.')
+    expect(cli).not.toContain('Draft for docs/decisions.md')
   })
 })

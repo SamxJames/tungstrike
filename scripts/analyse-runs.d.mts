@@ -15,4 +15,5 @@ export interface ReadoutRow {
   offSettings: number
   aimedOk: boolean
 }
-export function readout(text: string, opts?: { frozen?: string }): { rows: ReadoutRow[]; lines: string[]; decisionDraft: string }
+export function readout(text: string, opts?: { frozen?: string }): { rows: ReadoutRow[]; lines: string[]; decisionDraft: string; pass: boolean; verdict: string; frozen: string }
+export function decisionMarkdown(text: string, opts?: { frozen?: string; date?: string; attempt?: 1 | 2 }): string
