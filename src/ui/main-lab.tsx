@@ -1,5 +1,5 @@
-import { render } from 'preact'
 import './styles.css'
 import { Lab } from './Lab.tsx'
+import { mountApp } from './crash.tsx'
 
-render(<Lab />, document.getElementById('app')!)
+mountApp(<Lab />, document.getElementById('app')!)
