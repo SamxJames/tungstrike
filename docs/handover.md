@@ -29,6 +29,7 @@ Kept current by `/handover` at the end of every Claude Code session. Read this f
 
 ## Session log
 (newest first, one or two lines each)
+- 2026-12-22: #77 `src/ui/contrast.test.ts` checks WCAG contrast (4.5:1 text, 3:1 pad) for the colour pairs in `styles.css`, read from the CSS itself; a bad colour fails it (tried). All pairs already pass, no CSS change. Test only.
 - 2026-12-21: #76 `node scripts/analyse-runs.mjs <file> --readout --decision-md` prints a ready decisions.md entry (date, tester table, verdict vs the bar, fail-once/fail-twice next step; `--second-read` for the retest). Tooling only; gate numbers untouched.
 - 2026-12-21: #75 link banner: a yellow strip says 'Open this link in Safari or Chrome.' when storage is blocked and 'This link looks damaged. Ask for a new one.' for a bad settings code (`src/ui/linkBanner.ts`, `LinkBanner.tsx`). Taps pass through it; first tap or 12 s hides it. Settings and throw untouched. Chromium e2e green; webkit not installed in the cloud sandbox.
 - 2026-12-21: #74 crash screen: if `/` or `/lab` crashes the tester sees 'Something broke. Reload the page.' and a Reload button; stored visits and ratings are untouched (`src/ui/crash.tsx`, test in `tests/e2e/data-path.spec.ts`). Throw untouched. Chromium e2e green; webkit not installed in the cloud sandbox.
