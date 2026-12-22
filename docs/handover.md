@@ -29,6 +29,7 @@ Kept current by `/handover` at the end of every Claude Code session. Read this f
 
 ## Session log
 (newest first, one or two lines each)
+- 2026-12-22: #78 `docs/README.md` indexes every doc (a test in `scripts/docs-index.test.ts` fails if one is unlinked); M0 log entries before 12-01 collapsed. Docs and test only.
 - 2026-12-21: #76 `node scripts/analyse-runs.mjs <file> --readout --decision-md` prints a ready decisions.md entry (date, tester table, verdict vs the bar, fail-once/fail-twice next step; `--second-read` for the retest). Tooling only; gate numbers untouched.
 - 2026-12-21: #75 link banner: a yellow strip says 'Open this link in Safari or Chrome.' when storage is blocked and 'This link looks damaged. Ask for a new one.' for a bad settings code (`src/ui/linkBanner.ts`, `LinkBanner.tsx`). Taps pass through it; first tap or 12 s hides it. Settings and throw untouched. Chromium e2e green; webkit not installed in the cloud sandbox.
 - 2026-12-21: #74 crash screen: if `/` or `/lab` crashes the tester sees 'Something broke. Reload the page.' and a Reload button; stored visits and ratings are untouched (`src/ui/crash.tsx`, test in `tests/e2e/data-path.spec.ts`). Throw untouched. Chromium e2e green; webkit not installed in the cloud sandbox.
@@ -48,13 +49,4 @@ Kept current by `/handover` at the end of every Claude Code session. Read this f
 - 2026-12-02: #31 landing screen: one line on how to play, plain-English timing-check note, Skip is now a yellow 'Skip and play' button above the TAP box (first screen only). Copy/layout only; throw untouched.
 - 2026-12-01: #28 fail-once week kit written (`docs/playtests/fail-once-kit.md`): notes template, pattern table, 4 candidate Forgiving settings (none applied). Docs only.
 - 2026-12-01: #26 performance baseline: CI now fails if built JS (gzipped) grows past 21.9 kB + 20% (`npm run perf:budget`, baseline in `perf-budget.json`); `npm run perf:baseline` measures frame drops and tap-to-dart delay at 4x slow CPU. Tooling only.
-- 2026-11-30: #25 handover tidied: M0 merged, gate1 preview, waiting-on-Sam list refreshed; decisions logged.
-- 2026-11-30: #12 (part) full visit store now drops already-sent visits before unsent ones. Still open on #12: 60 ms default lead (a setting default, after Gate 1), rating a won leg after a reload.
-- 2026-11-29: #23 Gate 1 readout: `node scripts/analyse-runs.mjs <file> --readout` gives one row per tester, the pass/fail line and a decisions.md draft. Add `Tester: <name>` lines in the paste file.
-- 2026-11-29: #22 `npm run preflight -- <tester link>` checks login wall, frozen settings, feedback form and build vs `gate1`. Run it before sending the link.
-- 2026-11-29: #19 Gate 1 playtest pack written (`docs/playtests/2026-11-28-gate1-throw-feel.md`). Sam still pastes the frozen Lab settings into the link.
-- 2026-11-29: #12 Lab layout: board above, release pad at the bottom (min 96px), sliders scroll above it. Left for later: 60 ms default lead off the 4 ms grid (a setting default), unsent-visit eviction.
-- 2026-11-27: #14 analysis polish: fullest copy of a visit wins (any paste order), label is now "per-turn avg", a code that
-  fails during replay is reported as invalid instead of crashing the analysis.
-- 2026-11-27: M0 final fix wave: visits kept across reloads, private-tab notice, landscape fixes, first-screen intro,
-  overlay contrast, CI build step, guard hardening, more pinned tests and a second replay golden.
+- M0 history (to 2026-11-30): #25 handover tidy, #12 Lab layout and visit-store fixes, #23 Gate 1 readout, #22 preflight check, #19 playtest pack, #14 analysis polish, M0 final fix wave (visits kept across reloads, private-tab notice, overlay contrast, CI build step, guard hardening). Issue numbers; detail in the issues and `docs/superpowers/`.
